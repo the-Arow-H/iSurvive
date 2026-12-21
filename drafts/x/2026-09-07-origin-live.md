@@ -1,16 +1,16 @@
-# draft — do not publish
+# DO NOT PUBLISH
 
-Status: steward draft. Human hits publish on https://x.com/the_Arow_H
+Status: steward draft. **DO NOT PUBLISH.** Origin access is unverified. Human does not publish this file.
 
 ---
 
-Origin is live.
+Origin: TBD (remote set by Sir)
 
-iSurvive now dual-hosts:
+iSurvive dual-host plan:
 
 - GitHub: https://github.com/the-Arow-H/iSurvive
-- Origin: https://origin.cursor.com/unlimitedpracticeguide/iSurvive
+- Origin: TBD (remote set by Sir)
 
-Same SHA after every tag. `python -m isurvive verify-host` is the check.
+Same SHA after every tag, once Sir sets the Origin remote. `python -m isurvive verify-host` is the check.
 
 Build order unchanged: kit sales, then dual host, then the free Field Kit Operator, then drafts like this one.

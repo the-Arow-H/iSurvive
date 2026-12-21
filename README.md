@@ -6,7 +6,7 @@ Open field-kit + local-compute stack. Build in public on [@the_Arow_H](https://x
 
 **License:** [Apache-2.0](./LICENSE)  
 **GitHub:** https://github.com/the-Arow-H/iSurvive  
-**Origin:** https://origin.cursor.com/unlimitedpracticeguide/iSurvive (dual-host — same SHA after every tag)
+**Origin:** TBD (remote set by Sir)
 
 ## What this is
 
@@ -25,8 +25,8 @@ The working list is [`docs/buildout.md`](docs/buildout.md).
 
 ## Status
 
-- Dual host live: GitHub + Origin (default branch `main`)
-- Kit catalog + margin gate live; costing is **estimate** until quoted
+- Dual host: GitHub public; Origin: TBD (remote set by Sir)
+- Kit catalog + margin gate live; costing is **estimate** until quoted. **ESTIMATE — NOT A VENDOR QUOTE**
 - Stripe checkout when `STRIPE_SECRET_KEY` is set; webhook at `POST /api/stripe/webhook`
 - Local hub: Acer Desktop\workspace
 - Ollama on Jarvis (smoke model live); Comfy install in progress
@@ -55,12 +55,14 @@ price_cents >= ceil(landed_cents / 0.70)
 
 Self-source skips `kit-only` lines. Do not take a live card while `costing_status` is `estimate`.
 
+**ESTIMATE — NOT A VENDOR QUOTE.** Catalog dollar figures are steward estimates with no vendor quote attached.
+
 ## Dual host
 
 | Remote | URL |
 | --- | --- |
 | `github` | https://github.com/the-Arow-H/iSurvive |
-| `origin` | https://origin.cursor.com/unlimitedpracticeguide/iSurvive |
+| `origin` | Origin: TBD (remote set by Sir) |
 
 ```bash
 scripts/push-branch-dual-host.sh

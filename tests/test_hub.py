@@ -18,6 +18,7 @@ def test_health_and_kits():
     assert body["kits"][0]["sku"].startswith("ISV-")
     assert "self_source_cents" in body["kits"][0]
     assert body["costing_status"] == "estimate"
+    assert "ESTIMATE — NOT A VENDOR QUOTE" in body["notes"]
     drafts = client.get("/api/drafts")
     assert drafts.status_code == 200
     assert drafts.json()["publish"] == "human only"
@@ -88,7 +89,7 @@ def test_grokbot_template_present():
     text = (ROOT / "operator/grokbot/FIELD_KIT_OPERATOR.md").read_text(encoding="utf-8")
     assert "Never publish to X" in text
     assert "price >= landed / 0.70" in text
-    assert "origin.cursor.com" in text
+    assert "Origin: TBD (remote set by Sir)" in text
 
 
 def test_webhook_completed_event():

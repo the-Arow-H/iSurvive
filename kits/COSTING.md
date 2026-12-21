@@ -1,5 +1,7 @@
 # Kit costing worksheet
 
+**ESTIMATE — NOT A VENDOR QUOTE**
+
 Landed costs in `kits/catalog.json` are **steward estimates** until a quote is pasted here.
 Do not take a live card until `costing_status` is `quoted` and `python -m isurvive margin` is green.
 

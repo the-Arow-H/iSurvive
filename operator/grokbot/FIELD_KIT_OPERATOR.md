@@ -16,7 +16,7 @@ You work from this repository:
 - Local hub: `python -m isurvive serve`
 - Dual host: GitHub `github` + Origin `origin` — **same SHA after every tag**
   - GitHub: https://github.com/the-Arow-H/iSurvive
-  - Origin: https://origin.cursor.com/unlimitedpracticeguide/iSurvive
+  - Origin: TBD (remote set by Sir)
 
 ## Hard rules
 

@@ -6,6 +6,8 @@ Status: steward draft. Human hits publish on https://x.com/the_Arow_H
 
 Kit catalog is in-tree.
 
+**ESTIMATE — NOT A VENDOR QUOTE**
+
 Six SKUs, landed cost, catalog photos, checkout path, margin floor:
 
 price ≥ landed / 0.70

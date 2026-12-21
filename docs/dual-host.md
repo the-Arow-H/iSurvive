@@ -2,14 +2,16 @@
 
 Build step 2. Public git (GitHub) **and** Origin. Same SHA after every tag.
 
-Origin is live: https://origin.cursor.com/unlimitedpracticeguide/iSurvive
+Origin: TBD (remote set by Sir)
+
+Until Sir sets the Origin remote, `python -m isurvive verify-host` fails closed.
 
 ## Remotes (this clone)
 
 | Remote | Role |
 | --- | --- |
 | `github` | https://github.com/the-Arow-H/iSurvive |
-| `origin` | https://origin.cursor.com/unlimitedpracticeguide/iSurvive |
+| `origin` | Origin: TBD (remote set by Sir) |
 
 Older clones that still have GitHub as `origin` should rename it to `github` and add Origin as `origin`. `isurvive.dual_host` detects hosts by URL (`github.com` vs `origin.cursor.com`).
 

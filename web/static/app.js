@@ -54,6 +54,7 @@ function kitCard(kit, checkoutEnabled) {
     <h3>${esc(kit.name)}</h3>
     <p>${esc(kit.summary)}</p>
     <div class="price">${money(kit.price_cents)}</div>
+    <div class="estimate-banner">ESTIMATE — NOT A VENDOR QUOTE</div>
     <div class="muted">kit landed ${money(kit.landed_cents)} · self-source ${money(kit.self_source_cents)} · floor ${money(kit.min_price_cents)}</div>
     <div class="margin ${kit.margin_ok ? "ok" : "fail"}">
       ${kit.margin_ok ? "margin OK" : "MARGIN FAIL"} · ${(kit.gross_margin * 100).toFixed(0)}%

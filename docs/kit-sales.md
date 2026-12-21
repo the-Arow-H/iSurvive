@@ -2,6 +2,8 @@
 
 Build step 1. A kit is not for sale until all five exist: **SKU**, **landed cost**, **photo**, **checkout**, **margin**.
 
+**ESTIMATE — NOT A VENDOR QUOTE.** Catalog dollar figures in `kits/catalog.json` and `kits/COSTING.md` are steward estimates until a vendor quote is pasted.
+
 ## Rule
 
 ```text

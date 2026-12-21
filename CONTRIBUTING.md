@@ -30,7 +30,7 @@ Modules in `operator/knowledge/` use a short frontmatter block (`id`, `title`, `
 
 ## Dual host
 
-GitHub remote is `github`. Origin remote is `origin` (`https://origin.cursor.com/unlimitedpracticeguide/iSurvive`). Every tag is pushed to **both**, then `python -m isurvive verify-host`.
+GitHub remote is `github`. Origin: TBD (remote set by Sir). After Sir sets the Origin remote as `origin`, every tag is pushed to **both**, then `python -m isurvive verify-host`.
 
 ```bash
 scripts/push-branch-dual-host.sh

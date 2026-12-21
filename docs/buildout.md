@@ -24,9 +24,9 @@ A SKU cannot ship without **SKU · landed · photo · checkout · margin**.
 Public git **and** Origin. Same SHA after every tag.
 
 - [x] GitHub `the-Arow-H/iSurvive`
-- [x] Origin `unlimitedpracticeguide/iSurvive` (default branch `main`)
+- [ ] Origin: TBD (remote set by Sir)
 - [ ] Remotes in this clone: `github` = GitHub, `origin` = Origin *(this pass: detect + verify)*
-- [ ] `python -m isurvive verify-host` against live remotes *(this pass)*
+- [ ] `python -m isurvive verify-host` against remotes after Sir sets Origin *(this pass)*
 - [ ] Tag push script writes **both** remotes *(this pass)*
 - [ ] First release tag after this tooling is green (human hits tag)
 - [ ] CI cannot see Origin without a secret — keep verify-host local
@@ -38,14 +38,14 @@ Public git **and** Origin. Same SHA after every tag.
 - [ ] Community manual in the hub *(this pass)*
 - [ ] Knowledge: comms, food, weather, signaling; emergency-services pointer only *(this pass)*
 - [ ] Gear picker from catalog SKUs *(this pass)*
-- [ ] Template updated for live Origin remotes *(this pass)*
+- [ ] Template records Origin: TBD (remote set by Sir) *(this pass)*
 - [ ] Paste template into a GrokBot (human)
 - [ ] Ollama on Jarvis for optional rewrite (already the path; leave Comfy on the desk)
 
 ## 4. Build in public
 
 - [x] Drafts live in `drafts/x/`; bot does not publish
-- [ ] Draft: Origin mirror live *(this pass)*
+- [ ] Draft: Origin mirror — DO NOT PUBLISH; Origin: TBD (remote set by Sir) *(this pass)*
 - [ ] Draft: kit catalog + margin rule *(this pass)*
 - [ ] Human publishes on [@the_Arow_H](https://x.com/the_Arow_H)
 
