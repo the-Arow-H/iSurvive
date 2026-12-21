@@ -1,0 +1,347 @@
+{
+  "meta": {
+    "source_document": "KIT-SALES-READINESS-PACK-2026-12-21.md (iSurvive Kit Sales Readiness Pack, Locked Order #1)",
+    "source_date": "2026-12-21",
+    "status": "DRAFT - nothing bought, sent, posted or charged; no Stripe API call made; no Stripe Payment Links exist",
+    "currency": "USD",
+    "unit": "cents",
+    "formulas": {
+      "plain_floor": "ceil(landed / 0.70) == (landed_cents*100 + 69) // 70",
+      "fee_inclusive_floor": "ceil_cents((landed + 0.30) / (0.70 - 0.029)), then walk up 1 cent until (price - landed - fee(price)) / price >= 0.30, fee(price) = half_up(0.029 * price) + 30 cents",
+      "stripe_fee_note": "2.9% + $0.30 is COSTING's estimate, not a quoted contract rate"
+    },
+    "checkout_variant": "A: Stripe Payment Links + static kit.html ($0 fixed monthly cost from Stripe; static host TBD - verify)",
+    "hero_sku": "ISV-PD-PANEL",
+    "sir_stamp_items": {
+      "K-01": "Launch scope (Hero-only first vs Entry/Core/Pro)",
+      "K-02": "Accept COSTING as Q3 evidence; mark public catalog dollars illustrative",
+      "K-03": "List-price minimum: fee-inclusive ceil floor vs plain floor",
+      "K-04": "Hero list price (default 13499 cents)",
+      "K-05": "Checkout variant (default A)",
+      "K-06": "Stripe test-mode go-ahead + account",
+      "K-07": "Wholesale RFQs: Sir sends or stamps Gmail drafts",
+      "K-08": "Buy 1 Hero unit for photos/testing"
+    },
+    "not_quoted_tbd": [
+      "global-needle compass",
+      "outbound shipping boxes",
+      "kitting labor",
+      "wholesale/bulk discounts",
+      "printed insert card",
+      "thermal labels",
+      "return/warranty reserve",
+      "sales tax",
+      "Stripe Tax fee",
+      "AI/token cost",
+      "Sir minutes per order"
+    ],
+    "disclaimer": "NOT MEDICAL ADVICE. Hardware and open-source guide only."
+  },
+  "items": [
+    {
+      "sku": "ISV-PD-PANEL",
+      "name": "ISV-PD-PANEL Foldable USB-C PD solar panel",
+      "category": "Foldable USB-C PD solar panel",
+      "item_type": "sku",
+      "selected_variant": "sweet_spot",
+      "vendor_sku": "FlexSolar A60 60W (flexsolarenergies.com, direct)",
+      "landed_cost_cents": 8999,
+      "plain_floor_cents": 12856,
+      "fee_inclusive_floor_cents": 13457,
+      "proposed_retail_cents": 13499,
+      "net_after_fee_at_proposal_cents": 4079,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "variants": [
+        {
+          "tier": "budget",
+          "landed_cost_cents": 7299,
+          "plain_floor_cents": 10428,
+          "fee_inclusive_floor_cents": 10923
+        },
+        {
+          "tier": "sweet_spot",
+          "landed_cost_cents": 8999,
+          "plain_floor_cents": 12856,
+          "fee_inclusive_floor_cents": 13457
+        },
+        {
+          "tier": "rugged_pro",
+          "landed_cost_cents": 11499,
+          "plain_floor_cents": 16428,
+          "fee_inclusive_floor_cents": 17182
+        }
+      ],
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04). Hero SKU. Vendor copy conflicts: spec table says PD 60W, feature bullets say PD3.0 max 45W - confirm before listing. Price is a sale (list 17999 cents); re-check before any buy."
+    },
+    {
+      "sku": "ISV-PD-BANK",
+      "name": "ISV-PD-BANK PD power bank",
+      "category": "PD power bank (lithium-ion; shipping class TBD)",
+      "item_type": "sku",
+      "selected_variant": "sweet_spot",
+      "vendor_sku": "Anker 20,000mAh 87W, built-in USB-C (Amazon B0CXDXP8VR)",
+      "landed_cost_cents": 5999,
+      "plain_floor_cents": 8570,
+      "fee_inclusive_floor_cents": 8986,
+      "proposed_retail_cents": 8999,
+      "net_after_fee_at_proposal_cents": 2709,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "variants": [
+        {
+          "tier": "budget",
+          "landed_cost_cents": 4499,
+          "plain_floor_cents": 6428,
+          "fee_inclusive_floor_cents": 6750
+        },
+        {
+          "tier": "sweet_spot",
+          "landed_cost_cents": 5999,
+          "plain_floor_cents": 8570,
+          "fee_inclusive_floor_cents": 8986
+        },
+        {
+          "tier": "rugged_pro",
+          "landed_cost_cents": 11998,
+          "plain_floor_cents": 17140,
+          "fee_inclusive_floor_cents": 17926
+        }
+      ],
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+    },
+    {
+      "sku": "ISV-CABLE-POUCH",
+      "name": "ISV-CABLE-POUCH Cable + dry-pouch consumable",
+      "category": "Cable + dry-pouch consumable",
+      "item_type": "sku",
+      "selected_variant": "sweet_spot",
+      "vendor_sku": "Anker Nano 240W cable (B0CZ43567W) + LOKSAK OPSAK 2-pack (B&H)",
+      "landed_cost_cents": 2509,
+      "plain_floor_cents": 3585,
+      "fee_inclusive_floor_cents": 3785,
+      "proposed_retail_cents": 3799,
+      "net_after_fee_at_proposal_cents": 1150,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "variants": [
+        {
+          "tier": "budget",
+          "landed_cost_cents": 876,
+          "plain_floor_cents": 1252,
+          "fee_inclusive_floor_cents": 1351
+        },
+        {
+          "tier": "sweet_spot",
+          "landed_cost_cents": 2509,
+          "plain_floor_cents": 3585,
+          "fee_inclusive_floor_cents": 3785
+        },
+        {
+          "tier": "rugged_pro",
+          "landed_cost_cents": 4827,
+          "plain_floor_cents": 6896,
+          "fee_inclusive_floor_cents": 7239
+        }
+      ],
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+    },
+    {
+      "sku": "ISV-BRAIN-SBC",
+      "name": "ISV-BRAIN-SBC Brain-brick SBC / mini-PC",
+      "category": "Brain-brick SBC / mini-PC",
+      "item_type": "sku",
+      "selected_variant": "sweet_spot",
+      "vendor_sku": "GMKtec M5S mini PC (Amazon B0CD7Y4C5Y)",
+      "landed_cost_cents": 37997,
+      "plain_floor_cents": 54282,
+      "fee_inclusive_floor_cents": 56673,
+      "proposed_retail_cents": 56699,
+      "net_after_fee_at_proposal_cents": 17028,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "variants": [
+        {
+          "tier": "budget",
+          "landed_cost_cents": 19900,
+          "plain_floor_cents": 28429,
+          "fee_inclusive_floor_cents": 29702
+        },
+        {
+          "tier": "sweet_spot",
+          "landed_cost_cents": 37997,
+          "plain_floor_cents": 54282,
+          "fee_inclusive_floor_cents": 56673
+        },
+        {
+          "tier": "rugged_pro",
+          "landed_cost_cents": 76900,
+          "plain_floor_cents": 109858,
+          "fee_inclusive_floor_cents": 114650
+        }
+      ],
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+    },
+    {
+      "sku": "ISV-MOLLE",
+      "name": "ISV-MOLLE MOLLE pouch",
+      "category": "MOLLE pouch",
+      "item_type": "sku",
+      "selected_variant": "sweet_spot",
+      "vendor_sku": "Tasmanian Tiger Admin Pouch (Amazon B07KWVV4CK)",
+      "landed_cost_cents": 4495,
+      "plain_floor_cents": 6422,
+      "fee_inclusive_floor_cents": 6745,
+      "proposed_retail_cents": 6799,
+      "net_after_fee_at_proposal_cents": 2077,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "variants": [
+        {
+          "tier": "budget",
+          "landed_cost_cents": 995,
+          "plain_floor_cents": 1422,
+          "fee_inclusive_floor_cents": 1528
+        },
+        {
+          "tier": "sweet_spot",
+          "landed_cost_cents": 4495,
+          "plain_floor_cents": 6422,
+          "fee_inclusive_floor_cents": 6745
+        },
+        {
+          "tier": "rugged_pro",
+          "landed_cost_cents": 7220,
+          "plain_floor_cents": 10315,
+          "fee_inclusive_floor_cents": 10805
+        }
+      ],
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+    },
+    {
+      "sku": "ISV-FIELD-CARDS",
+      "name": "ISV-FIELD-CARDS Laminated field cards",
+      "category": "Laminated field cards",
+      "item_type": "sku",
+      "selected_variant": "sweet_spot",
+      "vendor_sku": "Rite in the Rain DuraCopy printer sheets (Amazon B004752PHA)",
+      "landed_cost_cents": 249,
+      "plain_floor_cents": 356,
+      "fee_inclusive_floor_cents": 416,
+      "proposed_retail_cents": 499,
+      "net_after_fee_at_proposal_cents": 206,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "variants": [
+        {
+          "tier": "budget",
+          "landed_cost_cents": 192,
+          "plain_floor_cents": 275,
+          "fee_inclusive_floor_cents": 332
+        },
+        {
+          "tier": "sweet_spot",
+          "landed_cost_cents": 249,
+          "plain_floor_cents": 356,
+          "fee_inclusive_floor_cents": 416
+        },
+        {
+          "tier": "rugged_pro",
+          "landed_cost_cents": 2100,
+          "plain_floor_cents": 3000,
+          "fee_inclusive_floor_cents": 3175
+        }
+      ],
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+    },
+    {
+      "sku": "ISV-KIT-ENTRY",
+      "name": "Entry kit (Budget lines)",
+      "category": "Kit tier (bundle of the 6 SKUs, one checkout, one Stripe fee)",
+      "item_type": "bundle",
+      "components": [
+        "ISV-PD-PANEL",
+        "ISV-PD-BANK",
+        "ISV-CABLE-POUCH",
+        "ISV-BRAIN-SBC",
+        "ISV-MOLLE",
+        "ISV-FIELD-CARDS"
+      ],
+      "landed_cost_cents": 33761,
+      "plain_floor_cents": 48230,
+      "fee_inclusive_floor_cents": 50360,
+      "proposed_retail_cents": 50399,
+      "net_after_fee_at_proposal_cents": 15146,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Proposed retail is a bot proposal, not Sir-stamped."
+    },
+    {
+      "sku": "ISV-KIT-CORE",
+      "name": "Core kit (Sweet-Spot lines)",
+      "category": "Kit tier (bundle of the 6 SKUs, one checkout, one Stripe fee)",
+      "item_type": "bundle",
+      "components": [
+        "ISV-PD-PANEL",
+        "ISV-PD-BANK",
+        "ISV-CABLE-POUCH",
+        "ISV-BRAIN-SBC",
+        "ISV-MOLLE",
+        "ISV-FIELD-CARDS"
+      ],
+      "landed_cost_cents": 60248,
+      "plain_floor_cents": 86069,
+      "fee_inclusive_floor_cents": 89834,
+      "proposed_retail_cents": 89899,
+      "net_after_fee_at_proposal_cents": 27014,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Proposed retail is a bot proposal, not Sir-stamped."
+    },
+    {
+      "sku": "ISV-KIT-PRO",
+      "name": "Pro kit (Rugged/Pro lines)",
+      "category": "Kit tier (bundle of the 6 SKUs, one checkout, one Stripe fee)",
+      "item_type": "bundle",
+      "components": [
+        "ISV-PD-PANEL",
+        "ISV-PD-BANK",
+        "ISV-CABLE-POUCH",
+        "ISV-BRAIN-SBC",
+        "ISV-MOLLE",
+        "ISV-FIELD-CARDS"
+      ],
+      "landed_cost_cents": 114544,
+      "plain_floor_cents": 163635,
+      "fee_inclusive_floor_cents": 170752,
+      "proposed_retail_cents": 170799,
+      "net_after_fee_at_proposal_cents": 51272,
+      "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
+      "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Proposed retail is a bot proposal, not Sir-stamped. Pack: Pro plain floor differs from COSTING by +1 cent (ceil vs nearest rounding); pack ceil value used."
+    },
+    {
+      "sku": "ISV-STL-SLED",
+      "name": "ISV-STL-SLED 3D-printed solar-arm/SBC sled STLs",
+      "category": "OSS repo asset - not a store SKU",
+      "item_type": "oss_not_for_sale",
+      "landed_cost_cents": null,
+      "plain_floor_cents": null,
+      "fee_inclusive_floor_cents": null,
+      "proposed_retail_cents": null,
+      "quote_status": "TBD",
+      "photo_status": "PARK",
+      "payment_link_status": "PENDING_SIR_STAMP",
+      "notes": "OSS - not a store SKU yet. All dollars TBD."
+    }
+  ]
+}
