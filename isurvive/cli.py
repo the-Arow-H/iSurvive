@@ -17,6 +17,8 @@ from isurvive.biomes import (
 from isurvive.catalog import ROOT, catalog
 from isurvive.costing import evaluate_catalog
 from isurvive.dual_host import verify_tags
+from isurvive.offline_export import DEFAULT_OUT_NAME, ExportError, export_offline
+from isurvive.simulators.knowledge_loader import KnowledgeTamperError
 from isurvive.wmm import (
     WmmError,
     decimal_year_from_date,
@@ -116,6 +118,23 @@ def _cmd_declination(args: argparse.Namespace) -> int:
         return 2
 
 
+def _cmd_export_offline(args: argparse.Namespace) -> int:
+    try:
+        result = export_offline(args.out)
+    except KnowledgeTamperError as exc:
+        print(f"REFUSED: hash-checked knowledge verification failed: {exc}", file=sys.stderr)
+        return 1
+    except (ExportError, WmmError) as exc:
+        print(f"REFUSED: {exc}", file=sys.stderr)
+        return 1
+    print(f"wrote {result.path}")
+    print(f"bytes: {result.bytes}")
+    print(f"modules: {result.modules}")
+    print(f"biomes: {result.biomes}")
+    print(f"sha256: {result.sha256}")
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     os.chdir(ROOT)
     host = args.host or os.environ.get("HOST", "127.0.0.1")
@@ -168,6 +187,16 @@ def main(argv: list[str] | None = None) -> int:
         help="validate the solver against NOAA WMM2025_TEST_VALUES.txt",
     )
 
+    export = sub.add_parser(
+        "export-offline",
+        help="write a single-file offline HTML survival guide",
+    )
+    export.add_argument(
+        "--out",
+        default=DEFAULT_OUT_NAME,
+        help=f"output HTML path (default: ./{DEFAULT_OUT_NAME})",
+    )
+
     args = parser.parse_args(argv)
     if args.cmd == "margin":
         return _cmd_margin(args)
@@ -181,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_biomes(args)
     if args.cmd == "declination":
         return _cmd_declination(args)
+    if args.cmd == "export-offline":
+        return _cmd_export_offline(args)
     parser.error("unknown command")
     return 2
 

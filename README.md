@@ -46,7 +46,10 @@ python -m isurvive biomes search "declination" --limit 10
 python -m isurvive biomes show alpine-rockies-sierra --section navigation
 python -m isurvive declination --lat 39.739 --lon -104.990 --alt-km 1.609 --date 2026-12-22
 python -m isurvive declination --verify
+python -m isurvive export-offline --out isurvive-offline.html
 ```
+
+The static landing page is [`docs/index.html`](docs/index.html). `export-offline` writes a single airplane-mode HTML file after verifying `operator/knowledge/SHA256SUMS`.
 
 Biome supplements live in [`docs/biomes/`](docs/biomes/). Declination uses the offline NOAA WMM2025 coefficients in [`tools/wmm/data/WMM2025COF/`](tools/wmm/data/WMM2025COF/) and is valid 2025.0–2030.0. These notes are **NOT MEDICAL ADVICE**.
 

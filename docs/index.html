@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>iSurvive — offline field guide and repairable kit</title>
+<style>
+:root{--bg:#0b0f0c;--fg:#e8efe6;--mut:#9fb0a0;--ac:#f2b705;--card:#141b16;--bd:#2c3a2f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.banner{position:sticky;top:0;z-index:2;background:var(--ac);color:#111;font-weight:700;padding:.7rem 1rem;text-align:center}
+main{max-width:880px;margin:0 auto;padding:1rem}
+h1{margin:.4rem 0;font-size:1.7rem}
+h2{margin:0 0 .5rem;font-size:1.2rem}
+p,li{overflow-wrap:anywhere}
+.lede,.muted,small{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:1rem;margin:1rem 0}
+.hero{border-color:var(--ac);border-width:2px}
+.big{font-size:1.8rem;font-weight:700;color:var(--ac);margin:.2rem 0}
+a{color:var(--ac)}
+.btn{display:inline-block;background:var(--ac);color:#111;font-weight:700;text-decoration:none;border-radius:8px;padding:.7rem 1rem;min-height:44px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{white-space:pre-wrap;background:#101612;padding:.8rem;border-radius:8px;overflow-x:auto}
+ol.biomes{padding-left:1.2rem}
+ol.biomes li{margin:.35rem 0}
+@media (max-width:420px){h1{font-size:1.4rem}.banner{font-size:.92rem}}
+</style>
+</head>
+<body>
+<div class="banner" role="alert">NOT MEDICAL ADVICE. General education only. Not a substitute for training or emergency care. In an emergency call 911 or your local emergency number.</div>
+<main>
+<p class="lede">Apache-2.0 · offline phone/laptop guide · repairable hardware kit</p>
+<h1>iSurvive</h1>
+<p>Survival knowledge for the problems you face, kept on your own device. This static site is the public entry for the Apache-2.0 offline field guide and the Hero hardware kit. Nothing here loads a CDN, tracker, or live payment URL.</p>
+
+<section class="card hero" id="kit">
+<h2>Hardware kit</h2>
+<p>Hero launch SKU <code>ISV-PD-PANEL</code>, stamped list price <span class="big">$134.99</span>.</p>
+<p class="muted">Every dollar figure is an illustrative retail snapshot (2026-12-21), pending wholesale quotes. Checkout Variant A is ready: Stripe Payment Links + static <code>kit.html</code>. The Payment Link URL stays empty in git, so checkout stays closed.</p>
+<p><a class="btn" href="kit/kit.html">Open kit page — ISV-PD-PANEL $134.99</a></p>
+</section>
+
+<section class="card" id="offline">
+<h2>One-command offline export</h2>
+<p>Build a single airplane-mode HTML file with the 11 knowledge modules, 12 biome supplements, search, WMM2025 declination anchors, and the kit BOM:</p>
+<pre>python -m isurvive export-offline --out isurvive-offline.html</pre>
+<p class="muted">The exporter verifies <code>operator/knowledge/SHA256SUMS</code> first and refuses to write a file if any hash mismatches. Open the generated HTML from disk; it needs no network.</p>
+</section>
+
+<section class="card" id="biomes">
+<h2>Twelve biome supplements</h2>
+<p class="muted">Draft non-clinical field-operations supplements. Each file carries a NOT MEDICAL ADVICE banner.</p>
+<ol class="biomes">
+<li><a href="biomes/BIOME-APPALACHIAN-DRAFT-2026-12-21.md">Eastern Temperate Forest</a> — WNC / Blue Ridge / Southern Appalachians</li>
+<li><a href="biomes/BIOME-HOT-DESERT-SW-DRAFT-2026-12-21.md">Hot Arid Desert</a> — Sonoran / Mojave / Chihuahuan</li>
+<li><a href="biomes/BIOME-PNW-RAINFOREST-DRAFT-2026-12-21.md">Temperate Coniferous &amp; Coastal Rainforest</a> — Olympic Peninsula, Cascades, OR/WA coast</li>
+<li><a href="biomes/BIOME-ALPINE-ROCKIES-SIERRA-DRAFT-2026-12-21.md">Alpine / High-Mountain</a> — Rockies, Tetons, High Sierra</li>
+<li><a href="biomes/BIOME-GREAT-PLAINS-DRAFT-2026-12-21.md">Temperate Grasslands &amp; Steppe</a> — High Plains to Tallgrass Prairie</li>
+<li><a href="biomes/BIOME-BOREAL-TAIGA-DRAFT-2026-12-21.md">Boreal Forest / Taiga</a> — Interior Alaska, Yukon, Boundary Waters</li>
+<li><a href="biomes/BIOME-ARCTIC-TUNDRA-DRAFT-2026-12-21.md">Arctic &amp; Subarctic Tundra</a> — North Slope, Arctic Canada, coastal Greenland</li>
+<li><a href="biomes/BIOME-MEDITERRANEAN-CHAPARRAL-DRAFT-2026-12-21.md">Mediterranean &amp; Chaparral</a> — Coastal California plus global analogs</li>
+<li><a href="biomes/BIOME-SUBTROPICAL-WETLAND-GULF-DRAFT-2026-12-21.md">Subtropical Wetland &amp; Coastal Plain</a> — Everglades, Gulf coast, SE coastal plain</li>
+<li><a href="biomes/BIOME-COLD-DESERT-GREAT-BASIN-DRAFT-2026-12-21.md">Cold Desert &amp; High-Desert Basin</a> — Great Basin, Colorado Plateau, Wyoming Basin</li>
+<li><a href="biomes/BIOME-TROPICAL-RAINFOREST-DRAFT-2026-12-21.md">Tropical Moist Rainforest</a> — El Yunque, windward Hawaiʻi, American Samoa</li>
+<li><a href="biomes/BIOME-TROPICAL-SAVANNA-MONSOON-DRAFT-2026-12-21.md">Tropical Savanna &amp; Monsoon</a> — Guam, St. John, leeward Hawaiʻi</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>What this is</h2>
+<ul>
+<li>Apache-2.0 offline phone/laptop survival guide</li>
+<li>Repairable hardware kit, Hero-only launch</li>
+<li>Hash-checked operator knowledge modules</li>
+<li>Offline NOAA WMM2025 declination tools</li>
+</ul>
+<p class="muted">Source: the public iSurvive repository. No medical or personal data belongs in this tree.</p>
+</section>
+<footer>
+<p><small>NOT MEDICAL ADVICE. Hardware and open-source guide only. Apache-2.0.</small></p>
+</footer>
+</main>
+</body>
+</html>
