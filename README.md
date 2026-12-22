@@ -41,7 +41,14 @@ cp .env.example .env
 python -m isurvive margin
 python -m isurvive verify-host
 python -m isurvive serve
+python -m isurvive biomes list
+python -m isurvive biomes search "declination" --limit 10
+python -m isurvive biomes show alpine-rockies-sierra --section navigation
+python -m isurvive declination --lat 39.739 --lon -104.990 --alt-km 1.609 --date 2026-12-22
+python -m isurvive declination --verify
 ```
+
+Biome supplements live in [`docs/biomes/`](docs/biomes/). Declination uses the offline NOAA WMM2025 coefficients in [`tools/wmm/data/WMM2025COF/`](tools/wmm/data/WMM2025COF/) and is valid 2025.0–2030.0. These notes are **NOT MEDICAL ADVICE**.
 
 Open http://127.0.0.1:8080
 
