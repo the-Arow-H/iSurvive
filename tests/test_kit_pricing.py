@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
@@ -297,3 +298,107 @@ def test_cli_rejects_bad_landed(capsys: pytest.CaptureFixture[str]):
     assert main(["--landed", "-1"]) == 2
     err = capsys.readouterr().err
     assert "error:" in err
+
+
+CATALOG_PATH = Path(__file__).resolve().parents[1] / "docs" / "kit" / "catalog.json"
+KIT_HTML_PATH = Path(__file__).resolve().parents[1] / "docs" / "kit" / "kit.html"
+DISCLOSURE = "illustrative retail snapshot (2026-12-21), pending wholesale quotes"
+HERO_SKU = "ISV-PD-PANEL"
+PARK_SKUS = (
+    "ISV-PD-BANK",
+    "ISV-CABLE-POUCH",
+    "ISV-BRAIN-SBC",
+    "ISV-MOLLE",
+    "ISV-FIELD-CARDS",
+    "ISV-KIT-ENTRY",
+    "ISV-KIT-CORE",
+    "ISV-KIT-PRO",
+)
+LIVE_STRIPE_URL = re.compile(
+    r"https://(?:buy|checkout)\.stripe\.com/\S+",
+    re.I,
+)
+
+
+def _load_kit_catalog() -> dict:
+    return json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+
+
+def test_catalog_json_matches_kit_pricing_floors():
+    cat = _load_kit_catalog()
+    priced = 0
+    for item in cat["items"]:
+        landed = item["landed_cost_cents"]
+        if landed is None:
+            continue
+        priced += 1
+        assert item["plain_floor_cents"] == plain_floor_cents(landed), item["sku"]
+        assert item["fee_inclusive_floor_cents"] == fee_inclusive_floor_cents(landed), item["sku"]
+        price = item["proposed_retail_cents"]
+        assert price >= item["fee_inclusive_floor_cents"], item["sku"]
+        assert clears_min_margin(price, landed), item["sku"]
+        for variant in item.get("variants") or []:
+            v_landed = variant["landed_cost_cents"]
+            assert variant["plain_floor_cents"] == plain_floor_cents(v_landed)
+            assert variant["fee_inclusive_floor_cents"] == fee_inclusive_floor_cents(v_landed)
+    assert priced == 9
+    pro = next(item for item in cat["items"] if item["sku"] == "ISV-KIT-PRO")
+    assert pro["plain_floor_cents"] == 163635
+    assert plain_floor_cents(114544) == 163635
+
+
+def test_catalog_hero_stamped_price_clears_fee_inclusive_ceil_floor():
+    cat = _load_kit_catalog()
+    hero = next(item for item in cat["items"] if item["sku"] == HERO_SKU)
+    assert hero["landed_cost_cents"] == 8999
+    assert hero["plain_floor_cents"] == 12856
+    assert hero["fee_inclusive_floor_cents"] == 13457
+    assert hero["list_price_cents"] == 13499
+    assert hero["proposed_retail_cents"] == 13499
+    assert hero["list_price_cents"] >= fee_inclusive_floor_cents(8999)
+    assert clears_min_margin(13499, 8999)
+    assert stripe_fee_cents(13499) == 421
+    net = 13499 - 8999 - stripe_fee_cents(13499)
+    assert net == 4079
+    assert hero["net_after_fee_at_proposal_cents"] == 4079
+    ratio = net_margin_ratio(13499, 8999)
+    assert f"{ratio:.2%}" == "30.22%"
+
+
+def test_catalog_hero_only_launch_and_park_flags():
+    cat = _load_kit_catalog()
+    assert cat["meta"]["launch_scope"] == "hero_only"
+    assert cat["meta"]["hero_sku"] == HERO_SKU
+    launch = [item["sku"] for item in cat["items"] if item.get("launch_status") == "LAUNCH"]
+    assert launch == [HERO_SKU]
+    by_sku = {item["sku"]: item for item in cat["items"]}
+    assert by_sku[HERO_SKU]["launch_scope"] is True
+    for sku in PARK_SKUS:
+        assert by_sku[sku]["launch_status"] == "PARK"
+        assert by_sku[sku]["launch_scope"] is False
+
+
+def test_catalog_illustrative_snapshot_notice_and_empty_payment_link():
+    cat = _load_kit_catalog()
+    html = KIT_HTML_PATH.read_text(encoding="utf-8")
+    catalog_text = CATALOG_PATH.read_text(encoding="utf-8")
+    assert cat["meta"]["price_disclosure"] == DISCLOSURE
+    assert DISCLOSURE in catalog_text
+    assert DISCLOSURE in html
+    assert cat["meta"]["stripe_payment_link_url"] is None
+    for item in cat["items"]:
+        assert item["price_disclosure"] == DISCLOSURE
+        assert item["stripe_payment_link_url"] is None
+    assert "sale price (list $179.99)" in catalog_text
+    assert "PD 60W vs PD3.0 max 45W" in catalog_text
+    assert "sale price (list $179.99)" in html
+    assert "PD 60W vs PD3.0 max 45W" in html
+
+
+def test_no_live_stripe_urls_committed_in_kit_storefront():
+    for path in (CATALOG_PATH, KIT_HTML_PATH):
+        text = path.read_text(encoding="utf-8")
+        assert LIVE_STRIPE_URL.search(text) is None, path
+        assert "cs_live_" not in text
+        assert "sk_live_" not in text
+        assert "sk_test_" not in text

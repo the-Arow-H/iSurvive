@@ -2,7 +2,7 @@
   "meta": {
     "source_document": "KIT-SALES-READINESS-PACK-2026-12-21.md (iSurvive Kit Sales Readiness Pack, Locked Order #1)",
     "source_date": "2026-12-21",
-    "status": "DRAFT - nothing bought, sent, posted or charged; no Stripe API call made; no Stripe Payment Links exist",
+    "status": "K-01\u2013K-05 stamped. Hero-only launch. Checkout Variant A wiring ready; no Stripe Payment Link URL committed. K-06\u2013K-08 still open. Nothing bought, sent, posted, or charged.",
     "currency": "USD",
     "unit": "cents",
     "formulas": {
@@ -13,11 +13,11 @@
     "checkout_variant": "A: Stripe Payment Links + static kit.html ($0 fixed monthly cost from Stripe; static host TBD - verify)",
     "hero_sku": "ISV-PD-PANEL",
     "sir_stamp_items": {
-      "K-01": "Launch scope (Hero-only first vs Entry/Core/Pro)",
-      "K-02": "Accept COSTING as Q3 evidence; mark public catalog dollars illustrative",
-      "K-03": "List-price minimum: fee-inclusive ceil floor vs plain floor",
-      "K-04": "Hero list price (default 13499 cents)",
-      "K-05": "Checkout variant (default A)",
+      "K-01": "STAMPED: Hero-only launch",
+      "K-02": "STAMPED: public catalog dollars are illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "K-03": "STAMPED: list price must clear fee-inclusive ceil floor",
+      "K-04": "STAMPED: Hero list price $134.99",
+      "K-05": "STAMPED: Checkout Variant A (Payment Links + static kit.html)",
       "K-06": "Stripe test-mode go-ahead + account",
       "K-07": "Wholesale RFQs: Sir sends or stamps Gmail drafts",
       "K-08": "Buy 1 Hero unit for photos/testing"
@@ -35,7 +35,20 @@
       "AI/token cost",
       "Sir minutes per order"
     ],
-    "disclaimer": "NOT MEDICAL ADVICE. Hardware and open-source guide only."
+    "disclaimer": "NOT MEDICAL ADVICE. Hardware and open-source guide only.",
+    "launch_scope": "hero_only",
+    "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+    "list_price_rule": "fee_inclusive_ceil_floor",
+    "stripe_payment_link_url": null,
+    "checkout_disabled_label": "Checkout opening soon \u2014 test-mode wiring ready",
+    "hero_vendor_caveat": "The $89.99 landed snapshot is a sale price (list $179.99) and vendor copy conflicts on PD 60W vs PD3.0 max 45W (confirm before live listing).",
+    "stamped": {
+      "K-01": "Hero-only launch (ISV-PD-PANEL). Non-Hero SKUs and bundle rollups stay PARK / not launch scope.",
+      "K-02": "Every catalog dollar is an illustrative retail snapshot (2026-12-21), pending wholesale quotes.",
+      "K-03": "List price must clear the Stripe fee-inclusive ceil floor (2.9% + $0.30 estimate). Plain floor is ceil(landed / 0.70).",
+      "K-04": "ISV-PD-PANEL stamped list price $134.99 (landed $89.99, plain floor $128.56, fee-inclusive ceil floor $134.57, net $40.79 / 30.22% after estimated Stripe fee).",
+      "K-05": "Checkout Variant A: Stripe Payment Links + static kit.html. Payment Link URL stays empty/null in git."
+    }
   },
   "items": [
     {
@@ -52,7 +65,7 @@
       "net_after_fee_at_proposal_cents": 4079,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
+      "payment_link_status": "TEST_MODE_WIRING_READY",
       "variants": [
         {
           "tier": "budget",
@@ -73,7 +86,13 @@
           "fee_inclusive_floor_cents": 17182
         }
       ],
-      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04). Hero SKU. Vendor copy conflicts: spec table says PD 60W, feature bullets say PD3.0 max 45W - confirm before listing. Price is a sale (list 17999 cents); re-check before any buy."
+      "notes": "STAMPED K-04 list price $134.99. Landed $89.99 is an illustrative retail snapshot (2026-12-21), pending wholesale quotes; sales tax excluded. The $89.99 landed snapshot is a sale price (list $179.99) and vendor copy conflicts on PD 60W vs PD3.0 max 45W (confirm before live listing). Hero-only launch SKU (K-01).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "LAUNCH",
+      "launch_scope": true,
+      "list_price_cents": 13499,
+      "net_margin_after_fee": "30.22%"
     },
     {
       "sku": "ISV-PD-BANK",
@@ -89,7 +108,7 @@
       "net_after_fee_at_proposal_cents": 2709,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
+      "payment_link_status": "PARK",
       "variants": [
         {
           "tier": "budget",
@@ -110,7 +129,11 @@
           "fee_inclusive_floor_cents": 17926
         }
       ],
-      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Parked proposed retail is not a launch list price. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-CABLE-POUCH",
@@ -126,7 +149,7 @@
       "net_after_fee_at_proposal_cents": 1150,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
+      "payment_link_status": "PARK",
       "variants": [
         {
           "tier": "budget",
@@ -147,7 +170,11 @@
           "fee_inclusive_floor_cents": 7239
         }
       ],
-      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Parked proposed retail is not a launch list price. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-BRAIN-SBC",
@@ -163,7 +190,7 @@
       "net_after_fee_at_proposal_cents": 17028,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
+      "payment_link_status": "PARK",
       "variants": [
         {
           "tier": "budget",
@@ -184,7 +211,11 @@
           "fee_inclusive_floor_cents": 114650
         }
       ],
-      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Parked proposed retail is not a launch list price. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-MOLLE",
@@ -200,7 +231,7 @@
       "net_after_fee_at_proposal_cents": 2077,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
+      "payment_link_status": "PARK",
       "variants": [
         {
           "tier": "budget",
@@ -221,7 +252,11 @@
           "fee_inclusive_floor_cents": 10805
         }
       ],
-      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Parked proposed retail is not a launch list price. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-FIELD-CARDS",
@@ -237,7 +272,7 @@
       "net_after_fee_at_proposal_cents": 206,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
+      "payment_link_status": "PARK",
       "variants": [
         {
           "tier": "budget",
@@ -258,7 +293,11 @@
           "fee_inclusive_floor_cents": 3175
         }
       ],
-      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Proposed retail is a bot proposal, not a Sir-stamped price (K-04)."
+      "notes": "Landed = retail snapshot 2026-12-21, sales tax excluded; wholesale landed TBD - QUOTE NEEDED. Parked proposed retail is not a launch list price. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-KIT-ENTRY",
@@ -280,8 +319,12 @@
       "net_after_fee_at_proposal_cents": 15146,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
-      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Proposed retail is a bot proposal, not Sir-stamped."
+      "payment_link_status": "PARK",
+      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Parked proposed retail is not a launch list price. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-KIT-CORE",
@@ -303,8 +346,12 @@
       "net_after_fee_at_proposal_cents": 27014,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
-      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Proposed retail is a bot proposal, not Sir-stamped."
+      "payment_link_status": "PARK",
+      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Parked proposed retail is not a launch list price. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-KIT-PRO",
@@ -326,8 +373,12 @@
       "net_after_fee_at_proposal_cents": 51272,
       "quote_status": "RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED",
       "photo_status": "BLOCKED_ON_SIR_STAMP_K-08",
-      "payment_link_status": "PENDING_SIR_STAMP",
-      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Proposed retail is a bot proposal, not Sir-stamped. Pack: Pro plain floor differs from COSTING by +1 cent (ceil vs nearest rounding); pack ceil value used."
+      "payment_link_status": "PARK",
+      "notes": "Landed = sum of 6 lines at retail snapshot 2026-12-21; 1 of 6 lines has unverified shipping so landed is a lower bound (COSTING section 4). Parked proposed retail is not a launch list price. Pack: Pro plain floor differs from COSTING by +1 cent (ceil vs nearest rounding); pack ceil value used. Dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes. PARK / not launch scope (K-01 Hero-only). Plain floor uses ceil \u2192 $1,636.35 (not $1,636.34).",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     },
     {
       "sku": "ISV-STL-SLED",
@@ -340,8 +391,12 @@
       "proposed_retail_cents": null,
       "quote_status": "TBD",
       "photo_status": "PARK",
-      "payment_link_status": "PENDING_SIR_STAMP",
-      "notes": "OSS - not a store SKU yet. All dollars TBD."
+      "payment_link_status": "PARK",
+      "notes": "OSS - not a store SKU yet. All dollars TBD.",
+      "price_disclosure": "illustrative retail snapshot (2026-12-21), pending wholesale quotes",
+      "stripe_payment_link_url": null,
+      "launch_status": "PARK",
+      "launch_scope": false
     }
   ]
 }

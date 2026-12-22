@@ -1,79 +1,157 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>iSurvive Kit - DRAFT checkout (pending Sir stamp)</title>
+<title>iSurvive Kit — Hero launch (ISV-PD-PANEL)</title>
 <style>
-:root{--bg:#0b0f0c;--fg:#e8efe6;--mut:#9fb0a0;--ac:#f2b705;--card:#141b16;--bd:#2c3a2f}
+:root{--bg:#0b0f0c;--fg:#e8efe6;--mut:#9fb0a0;--ac:#f2b705;--card:#141b16;--bd:#2c3a2f;--park:#6d7c6e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .banner{background:var(--ac);color:#111;font-weight:700;padding:.7rem 1rem;text-align:center;letter-spacing:.02em}
 main{max-width:1100px;margin:0 auto;padding:1rem}h1{margin:.5rem 0}a{color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:1rem;margin:1rem 0}
 .hero{border-color:var(--ac);border-width:2px}.big{font-size:2rem;font-weight:700;color:var(--ac)}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:860px}th,td{border-bottom:1px solid var(--bd);padding:.5rem;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}#t{min-width:860px}th,td{border-bottom:1px solid var(--bd);padding:.5rem;text-align:left;vertical-align:top}
 th{color:var(--mut);font-size:.8rem;text-transform:uppercase}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-button{background:#2a2f2b;color:var(--mut);border:1px dashed var(--mut);border-radius:6px;padding:.5rem .7rem;cursor:not-allowed;font:inherit;font-size:.8rem}
+button,a.buy{background:#2a2f2b;color:var(--mut);border:1px dashed var(--mut);border-radius:6px;padding:.5rem .7rem;cursor:not-allowed;font:inherit;font-size:.8rem;display:inline-block;text-decoration:none;max-width:100%}
+a.buy.on{background:var(--ac);color:#111;border-style:solid;cursor:pointer;font-weight:700}
 .filters button{cursor:pointer;color:var(--fg);border-style:solid;margin:0 .3rem .3rem 0}.filters button.on{background:var(--ac);color:#111}
-code{background:#1d2820;padding:0 .3rem;border-radius:4px}small{color:var(--mut)}
+code{background:#1d2820;padding:0 .3rem;border-radius:4px;overflow-wrap:break-word}small,.disc{color:var(--mut)}
+.bom{display:grid;gap:.8rem}.bom article{border:1px solid var(--bd);border-radius:6px;padding:.8rem}
+@media (max-width:720px){td.n{white-space:normal}}
+.park{color:var(--park);font-weight:700}
 .noscript-note{color:var(--mut)}
+.caveat{border-left:3px solid var(--ac);padding-left:.8rem;margin:.8rem 0}
 @media print{:root{--bg:#fff;--fg:#000;--mut:#333;--ac:#000;--card:#fff;--bd:#999}.filters{display:none}.banner{border:2px solid #000;background:#fff;color:#000}}
 </style></head><body>
-<div class="banner" role="alert">DRAFT — CHECKOUT LINKS PENDING SIR STAMP · NOT MEDICAL ADVICE (HARDWARE &amp; OPEN-SOURCE GUIDE ONLY)</div>
+<div class="banner" role="alert">Every dollar figure is an illustrative retail snapshot (2026-12-21), pending wholesale quotes · NOT MEDICAL ADVICE (HARDWARE &amp; OPEN-SOURCE GUIDE ONLY)</div>
 <main>
 <h1>iSurvive Kit</h1>
-<p>Repairable hardware kit for the offline iSurvive survival guide. Checkout Variant A: Stripe Payment Links + this static page ($0 fixed monthly cost from Stripe; static host TBD). <b>No payment links exist yet.</b> Nothing here can charge you.</p>
+<p>Repairable hardware kit for the offline iSurvive survival guide. Launch scope is Hero-only: <code>ISV-PD-PANEL</code> (FlexSolar A60 60W foldable USB-C PD panel). Checkout Variant A: Stripe Payment Links + this static page ($0 fixed monthly cost). The Payment Link URL is empty in git. Nothing here charges a card until a test-mode (or later live) URL is pasted and the margin floor is re-checked.</p>
+<p class="disc">Every dollar figure on this page is an <b>illustrative retail snapshot (2026-12-21), pending wholesale quotes</b>. These figures are not live or final wholesale pricing.</p>
 <section class="card hero" id="hero" aria-labelledby="hero-h">
 <h2 id="hero-h">Hero: <code>ISV-PD-PANEL</code> — FlexSolar A60 60W foldable USB-C PD panel</h2>
-<p class="big">$134.99 <small>proposed list (bot proposal, not Sir-stamped)</small></p>
+<p class="big">$134.99 <small>stamped list price · illustrative retail snapshot (2026-12-21), pending wholesale quotes</small></p>
 <ul>
-<li>Landed cost (retail snapshot 2026-12-21, tax excluded): <b>$89.99</b></li>
-<li>Plain floor <code>ceil(landed / 0.70)</code>: <b>$128.56</b> · Stripe fee-inclusive floor: <b>$134.57</b></li>
-<li>Net after estimated Stripe fee at proposal: <b>$40.79</b></li>
-<li>Quote status: <code>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</code> · Photo: <code>BLOCKED_ON_SIR_STAMP_K-08</code> (real unit only, no AI or stock product photos)</li>
-<li>Repairability: not claimed yet. Teardown shots (junction box, screws, serviceable vs non-serviceable parts) come from a real unit after Sir stamps K-08.</li>
-<li>Open items: vendor copy conflicts (spec table PD 60W vs bullets PD3.0 max 45W) — confirm before listing; price is a sale, re-check before any buy.</li>
+<li>Landed cost: <b>$89.99</b> <span class="disc">(illustrative retail snapshot (2026-12-21), pending wholesale quotes; tax excluded)</span></li>
+<li>Plain floor <code>ceil(landed / 0.70)</code>: <b>$128.56</b> · Stripe fee-inclusive <code>ceil</code> floor: <b>$134.57</b> <span class="disc">(illustrative retail snapshot (2026-12-21), pending wholesale quotes)</span></li>
+<li>Net after estimated Stripe fee (2.9% + $0.30) at $134.99: <b>$40.79</b> / <b>30.22%</b> <span class="disc">(illustrative retail snapshot (2026-12-21), pending wholesale quotes)</span></li>
+<li>Launch status: <code>LAUNCH</code> · Quote status: <code>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</code> · Photo: <code>BLOCKED_ON_SIR_STAMP_K-08</code> (real unit only)</li>
+<li>Repairability: not claimed yet. Teardown shots come from a real unit after K-08.</li>
 <li>Includes the Apache-2.0 open-source iSurvive guide bundle: <a href="https://github.com/the-Arow-H/iSurvive">github.com/the-Arow-H/iSurvive</a>. Not medical advice.</li>
 </ul>
-<button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Checkout Pending Stamp</button>
+<p class="caveat" id="hero-caveat"><b>Hero vendor caveat:</b> the $89.99 landed snapshot is a sale price (list $179.99) and vendor copy conflicts on PD 60W vs PD3.0 max 45W (confirm before live listing). Dollar figures remain an illustrative retail snapshot (2026-12-21), pending wholesale quotes.</p>
+<p>
+<button type="button" id="hero-buy" disabled aria-disabled="true" data-payment-link="">Checkout opening soon — test-mode wiring ready</button>
+</p>
+<p class="disc">Self-source BOM and specs stay visible while checkout is closed.</p>
 </section>
-<section class="card" id="catalog"><h2>All SKUs &amp; kit tiers</h2>
+<section class="card" id="self-source" aria-labelledby="bom-h">
+<h2 id="bom-h">Self-source BOM &amp; specs</h2>
+<p>Buy the Hero listing later, or self-source the same vendor class. Dollars below are an illustrative retail snapshot (2026-12-21), pending wholesale quotes.</p>
+<div class="bom">
+<article>
+<p><code>ISV-PD-PANEL</code></p>
+<p>FlexSolar A60 60W foldable USB-C PD panel (flexsolarenergies.com, direct). Confirm PD 60W vs PD3.0 max 45W before any live listing.</p>
+<p>Illustrative landed: <b>$89.99</b> <span class="disc">(illustrative retail snapshot (2026-12-21), pending wholesale quotes)</span></p>
+</article>
+<article>
+<p>Guide bundle</p>
+<p>Apache-2.0 iSurvive field guide in the public repo. Not a paid add-on.</p>
+<p>Landed: <b>included</b></p>
+</article>
+</div>
+<ul>
+<li>Stamped list price if bought as the Hero SKU: <b>$134.99</b> <span class="disc">(illustrative retail snapshot (2026-12-21), pending wholesale quotes)</span></li>
+<li>Plain floor $128.56 and fee-inclusive ceil floor $134.57 use the same illustrative landed snapshot.</li>
+<li>Parked companion lines (power bank, cable pouch, SBC, MOLLE, field cards) and Entry/Core/Pro rollups are not launch scope.</li>
+</ul>
+</section>
+<section class="card" id="catalog"><h2>Catalog (Hero launch + PARK rows)</h2>
+<p class="disc">Every dollar figure in this table is an illustrative retail snapshot (2026-12-21), pending wholesale quotes.</p>
 <div class="filters" role="group" aria-label="Category filter"><noscript><span class="noscript-note">JavaScript is off: all rows are shown.</span></noscript></div>
-<div class="tw"><table id="t"><thead><tr><th>SKU</th><th>Type</th><th>Landed</th><th>Plain floor</th><th>Fee-incl. floor</th><th>Proposed retail</th><th>Quote status</th><th>Photo</th><th>Checkout</th></tr></thead>
+<div class="tw"><table id="t"><thead><tr><th>SKU</th><th>Type</th><th>Launch</th><th>Landed</th><th>Plain floor</th><th>Fee-incl. floor</th><th>List / parked retail</th><th>Quote status</th><th>Checkout</th></tr></thead>
 <tbody>
-<tr data-cat="sku"><td><code>ISV-PD-PANEL</code><br><small>ISV-PD-PANEL Foldable USB-C PD solar panel</small></td><td>SKU</td><td class="n">$89.99</td><td class="n">$128.56</td><td class="n">$134.57</td><td class="n"><b>$134.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="sku"><td><code>ISV-PD-BANK</code><br><small>ISV-PD-BANK PD power bank</small></td><td>SKU</td><td class="n">$59.99</td><td class="n">$85.70</td><td class="n">$89.86</td><td class="n"><b>$89.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="sku"><td><code>ISV-CABLE-POUCH</code><br><small>ISV-CABLE-POUCH Cable + dry-pouch consumable</small></td><td>SKU</td><td class="n">$25.09</td><td class="n">$35.85</td><td class="n">$37.85</td><td class="n"><b>$37.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="sku"><td><code>ISV-BRAIN-SBC</code><br><small>ISV-BRAIN-SBC Brain-brick SBC / mini-PC</small></td><td>SKU</td><td class="n">$379.97</td><td class="n">$542.82</td><td class="n">$566.73</td><td class="n"><b>$566.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="sku"><td><code>ISV-MOLLE</code><br><small>ISV-MOLLE MOLLE pouch</small></td><td>SKU</td><td class="n">$44.95</td><td class="n">$64.22</td><td class="n">$67.45</td><td class="n"><b>$67.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="sku"><td><code>ISV-FIELD-CARDS</code><br><small>ISV-FIELD-CARDS Laminated field cards</small></td><td>SKU</td><td class="n">$2.49</td><td class="n">$3.56</td><td class="n">$4.16</td><td class="n"><b>$4.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="bundle"><td><code>ISV-KIT-ENTRY</code><br><small>Entry kit (Budget lines)</small></td><td>Kit tier</td><td class="n">$337.61</td><td class="n">$482.30</td><td class="n">$503.60</td><td class="n"><b>$503.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="bundle"><td><code>ISV-KIT-CORE</code><br><small>Core kit (Sweet-Spot lines)</small></td><td>Kit tier</td><td class="n">$602.48</td><td class="n">$860.69</td><td class="n">$898.34</td><td class="n"><b>$898.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="bundle"><td><code>ISV-KIT-PRO</code><br><small>Pro kit (Rugged/Pro lines)</small></td><td>Kit tier</td><td class="n">$1,145.44</td><td class="n">$1,636.35</td><td class="n">$1,707.52</td><td class="n"><b>$1,707.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>BLOCKED_ON_SIR_STAMP_K-08</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
-<tr data-cat="oss"><td><code>ISV-STL-SLED</code><br><small>ISV-STL-SLED 3D-printed solar-arm/SBC sled STLs</small></td><td>OSS (not for sale)</td><td class="n">TBD</td><td class="n">TBD</td><td class="n">TBD</td><td class="n"><b>TBD</b></td><td><small>TBD</small></td><td><small>PARK</small></td><td><button type="button" disabled aria-disabled="true" data-payment-link="STRIPE_PAYMENT_LINK_PENDING_SIR_STAMP">Pending Sir's Stripe Payment Link Stamp</button></td></tr>
+<tr data-cat="sku" data-launch="LAUNCH"><td><code>ISV-PD-PANEL</code><br><small>ISV-PD-PANEL Foldable USB-C PD solar panel</small></td><td>SKU</td><td>LAUNCH</td><td class="n">$89.99</td><td class="n">$128.56</td><td class="n">$134.57</td><td class="n"><b>$134.99</b></td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>Hero checkout uses the button above</small></td></tr>
+<tr data-cat="sku" data-launch="PARK"><td><code>ISV-PD-BANK</code><br><small>ISV-PD-BANK PD power bank</small></td><td>SKU</td><td class="park">PARK</td><td class="n">$59.99</td><td class="n">$85.70</td><td class="n">$89.86</td><td class="n">$89.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="sku" data-launch="PARK"><td><code>ISV-CABLE-POUCH</code><br><small>ISV-CABLE-POUCH Cable + dry-pouch consumable</small></td><td>SKU</td><td class="park">PARK</td><td class="n">$25.09</td><td class="n">$35.85</td><td class="n">$37.85</td><td class="n">$37.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="sku" data-launch="PARK"><td><code>ISV-BRAIN-SBC</code><br><small>ISV-BRAIN-SBC Brain-brick SBC / mini-PC</small></td><td>SKU</td><td class="park">PARK</td><td class="n">$379.97</td><td class="n">$542.82</td><td class="n">$566.73</td><td class="n">$566.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="sku" data-launch="PARK"><td><code>ISV-MOLLE</code><br><small>ISV-MOLLE MOLLE pouch</small></td><td>SKU</td><td class="park">PARK</td><td class="n">$44.95</td><td class="n">$64.22</td><td class="n">$67.45</td><td class="n">$67.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="sku" data-launch="PARK"><td><code>ISV-FIELD-CARDS</code><br><small>ISV-FIELD-CARDS Laminated field cards</small></td><td>SKU</td><td class="park">PARK</td><td class="n">$2.49</td><td class="n">$3.56</td><td class="n">$4.16</td><td class="n">$4.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="bundle" data-launch="PARK"><td><code>ISV-KIT-ENTRY</code><br><small>Entry kit (Budget lines)</small></td><td>Kit tier</td><td class="park">PARK</td><td class="n">$337.61</td><td class="n">$482.30</td><td class="n">$503.60</td><td class="n">$503.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="bundle" data-launch="PARK"><td><code>ISV-KIT-CORE</code><br><small>Core kit (Sweet-Spot lines)</small></td><td>Kit tier</td><td class="park">PARK</td><td class="n">$602.48</td><td class="n">$860.69</td><td class="n">$898.34</td><td class="n">$898.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="bundle" data-launch="PARK"><td><code>ISV-KIT-PRO</code><br><small>Pro kit (Rugged/Pro lines)</small></td><td>Kit tier</td><td class="park">PARK</td><td class="n">$1,145.44</td><td class="n">$1,636.35</td><td class="n">$1,707.52</td><td class="n">$1,707.99</td><td><small>RETAIL_SNAPSHOT_WHOLESALE_QUOTE_NEEDED</small></td><td><small>PARK / not launch scope</small></td></tr>
+<tr data-cat="oss" data-launch="PARK"><td><code>ISV-STL-SLED</code><br><small>ISV-STL-SLED 3D-printed solar-arm/SBC sled STLs</small></td><td>OSS (not for sale)</td><td class="park">PARK</td><td class="n">TBD</td><td class="n">TBD</td><td class="n">TBD</td><td class="n">TBD</td><td><small>TBD</small></td><td><small>PARK / not launch scope</small></td></tr>
 </tbody></table></div>
-<p><small>Dollars are retail-snapshot landed costs from the 2026-12-21 Kit Sales Readiness Pack; wholesale landed is TBD (quote needed). Kit tiers are sums of the 6 SKU lines (Entry = Budget, Core = Sweet-Spot, Pro = Rugged/Pro); 1 of 6 lines per kit has unverified shipping, so landed is a lower bound. Not quoted yet: shipping boxes, kitting labor, insert card, returns reserve, sales tax.</small></p>
+<p><small>PARK rows stay visible for planning. They are not launch scope. Kit-tier landed figures are sums of the 6 SKU lines; 1 of 6 lines per kit has unverified shipping, so landed is a lower bound. Pro plain floor uses <code>ceil</code> → $1,636.35. Every dollar figure is an illustrative retail snapshot (2026-12-21), pending wholesale quotes.</small></p>
 </section>
 <section class="card" id="pricing"><h2>Transparent pricing &amp; margin floor</h2>
 <ul>
 <li>Plain floor: <code>price &gt;= ceil(landed / 0.70)</code> (at least 30% gross margin).</li>
-<li>Stripe fee-inclusive floor: <code>ceil((landed + $0.30) / (0.70 − 0.029))</code>, then walk up one cent until net after <code>2.9% + $0.30</code> is still &gt;= 30% of price.</li>
-<li>Proposed retail = smallest $x.99 at or above the fee-inclusive floor. Stripe 2.9% + $0.30 is an estimate, not a quoted contract rate.</li>
+<li>Stripe fee-inclusive floor: <code>ceil((landed + $0.30) / (0.70 − 0.029))</code>, then walk up one cent until net after estimated <code>2.9% + $0.30</code> is still &gt;= 30% of price. List price must clear this fee-inclusive <code>ceil</code> floor (K-03).</li>
+<li>Hero stamped list price $134.99 clears the $134.57 fee-inclusive floor. Stripe 2.9% + $0.30 is an estimate, not a quoted contract rate. All of these dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes.</li>
 <li>Source of every number: <a href="https://github.com/the-Arow-H/iSurvive">open-source repo (Apache-2.0)</a>, <code>docs/kit/catalog.json</code>.</li>
 </ul></section>
-<section class="card" id="awaiting"><h2>Still awaiting Sir's stamp (K-01 – K-08)</h2>
+<section class="card" id="stamps"><h2>Owner stamps</h2>
 <ul>
-<li>☐ <b>K-01</b> Launch scope: Hero-only first vs Entry/Core/Pro</li>
-<li>☐ <b>K-02</b> Accept costing as evidence; mark public catalog dollars illustrative</li>
-<li>☐ <b>K-03</b> List-price minimum: fee-inclusive ceil vs plain floor</li>
-<li>☐ <b>K-04</b> Hero list price (default $134.99)</li>
-<li>☐ <b>K-05</b> Checkout variant (default A: Payment Links + static page)</li>
-<li>☐ <b>K-06</b> Stripe test-mode go-ahead and account — Stripe Payment Links (none created)</li>
+<li>☑ <b>K-01</b> Launch scope: Hero-only (<code>ISV-PD-PANEL</code>). Non-Hero SKUs and bundle rollups stay PARK / not launch scope.</li>
+<li>☑ <b>K-02</b> Every dollar figure is an illustrative retail snapshot (2026-12-21), pending wholesale quotes.</li>
+<li>☑ <b>K-03</b> List price must clear the Stripe fee-inclusive <code>ceil</code> floor.</li>
+<li>☑ <b>K-04</b> Hero list price $134.99 (landed $89.99, plain floor $128.56, fee-inclusive floor $134.57, net $40.79 / 30.22%).</li>
+<li>☑ <b>K-05</b> Checkout Variant A: Stripe Payment Links + static <code>kit.html</code>. Payment Link URL stays empty/null in git.</li>
+<li>☐ <b>K-06</b> Stripe test-mode go-ahead and account — paste a Payment Link URL only after that stamp. See <code>docs/KIT-CHECKOUT-WIRING.md</code>.</li>
 <li>☐ <b>K-07</b> Wholesale quotes (RFQs drafted locally, none sent)</li>
 <li>☐ <b>K-08</b> Buy 1 Hero unit for real product photos and testing</li>
-<li>☐ Shipping and tax configuration (battery-shipping check, outbound box/postage quote, sales-tax/seller registration, refund policy)</li>
 </ul></section>
-<footer><p><small>NOT MEDICAL ADVICE. Hardware and open-source guide only. Draft page; nothing is for sale until Sir stamps.</small></p></footer>
+<footer><p><small>NOT MEDICAL ADVICE. Hardware and open-source guide only. Hero checkout stays closed while the Payment Link URL is empty.</small></p></footer>
 </main>
+<script type="application/json" id="kit-checkout-config">
+{"stripe_payment_link_url": null, "catalog_url": "catalog.json", "disabled_label": "Checkout opening soon — test-mode wiring ready"}
+</script>
 <script>
 (function(){
+var DISCLOSURE_LABEL='Checkout opening soon — test-mode wiring ready';
+var buy=document.getElementById('hero-buy');
+function allowedPaymentLink(url){
+if(!url||typeof url!=='string')return false;
+try{
+var u=new URL(url.trim());
+if(u.protocol!=='https:')return false;
+return u.hostname==='buy.stripe.com'||u.hostname==='checkout.stripe.com';
+}catch(e){return false;}
+}
+function setClosed(){
+if(buy.tagName==='A'){
+var btn=document.createElement('button');
+btn.type='button';btn.id='hero-buy';btn.disabled=true;btn.setAttribute('aria-disabled','true');
+btn.setAttribute('data-payment-link','');btn.textContent=DISCLOSURE_LABEL;
+buy.parentNode.replaceChild(btn,buy);buy=btn;return;
+}
+buy.disabled=true;buy.setAttribute('aria-disabled','true');buy.setAttribute('data-payment-link','');
+buy.textContent=DISCLOSURE_LABEL;
+}
+function setOpen(url){
+var a=document.createElement('a');
+a.id='hero-buy';a.className='buy on';a.href=url;a.rel='noopener noreferrer';
+a.setAttribute('data-payment-link',url);a.textContent='Buy ISV-PD-PANEL — $134.99';
+buy.parentNode.replaceChild(a,buy);buy=a;
+}
+function apply(url){
+if(allowedPaymentLink(url))setOpen(url.trim());
+else setClosed();
+}
+function readInline(){
+var node=document.getElementById('kit-checkout-config');
+if(!node)return null;
+try{return JSON.parse(node.textContent);}catch(e){return null;}
+}
+var cfg=readInline()||{};
+apply(cfg.stripe_payment_link_url);
+if(cfg.catalog_url&&window.fetch){
+fetch(cfg.catalog_url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(cat){
+if(!cat)return;
+var meta=cat.meta||{};
+var hero=(cat.items||[]).filter(function(it){return it.sku==='ISV-PD-PANEL';})[0]||{};
+apply(meta.stripe_payment_link_url||hero.stripe_payment_link_url||cfg.stripe_payment_link_url);
+}).catch(function(){});
+}
 var rows=[].slice.call(document.querySelectorAll('#t tbody tr'));
 var box=document.querySelector('.filters');
 [['all','All'],['sku','SKUs'],['bundle','Kit tiers'],['oss','OSS (not for sale)']].forEach(function(f){
