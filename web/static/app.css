@@ -41,6 +41,14 @@ nav a { color: var(--rust); font-weight: 650; }
   padding: 8px 12px;
 }
 .banner.bad { background: var(--rust); }
+.estimate-banner {
+  background: #f3e6c8;
+  border: 2px solid var(--rust);
+  color: var(--rust);
+  padding: 8px 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
 section { margin-top: 40px; }
 h2 { font-family: ui-monospace, monospace; text-transform: uppercase; font-size: 1rem; }
 .grid {
@@ -99,6 +107,21 @@ fieldset {
 .briefing h3 { margin-top: 18px; }
 .bom { font-size: 13px; margin: 0; padding-left: 18px; }
 .code { overflow: auto; font-size: 13px; }
+.path-toggle { display: flex; gap: 8px; font-size: 13px; }
+.qty { width: 4.5rem; }
+.print { margin-top: 12px; }
+.manual-mod { margin-top: 16px; }
+.manual-mod pre,
+.briefing pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.card, .bom li, .estimate-banner { overflow-wrap: anywhere; }
+@media print {
+  nav, .buy, #situation-form button, .print { display: none; }
+  body { background: #fff; }
+  .sheet { box-shadow: none; border: 0; }
+}
 @media (max-width: 640px) {
   .sheet { margin: 0; border-width: 0 0 3px; }
 }
