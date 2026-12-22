@@ -6,9 +6,26 @@ import os
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+from isurvive.biomes import (
+    BiomeError,
+    format_list,
+    format_search,
+    render_show,
+    resolve_biome,
+    search_biomes,
+)
 from isurvive.catalog import ROOT, catalog
 from isurvive.costing import evaluate_catalog
 from isurvive.dual_host import verify_tags
+from isurvive.wmm import (
+    WmmError,
+    decimal_year_from_date,
+    field,
+    format_field,
+    parse_iso_date,
+    today_utc,
+    verify_against_noaa,
+)
 
 
 def _cmd_margin(_args: argparse.Namespace) -> int:
@@ -47,6 +64,58 @@ def _cmd_verify(_args: argparse.Namespace) -> int:
     return 0 if result.get("ok") else 1
 
 
+def _cmd_biomes(args: argparse.Namespace) -> int:
+    try:
+        if args.biomes_cmd == "list":
+            print(format_list())
+            return 0
+        if args.biomes_cmd == "search":
+            hits = search_biomes(args.query, limit=args.limit)
+            print(format_search(hits, args.query))
+            return 0 if hits else 1
+        if args.biomes_cmd == "show":
+            doc = resolve_biome(args.slug)
+            text = render_show(doc, section=args.section)
+            sys.stdout.write(text if text.endswith("\n") else text + "\n")
+            return 0
+    except BiomeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print("error: unknown biomes command", file=sys.stderr)
+    return 2
+
+
+def _cmd_declination(args: argparse.Namespace) -> int:
+    try:
+        if args.verify:
+            result = verify_against_noaa()
+            if not result.ok:
+                print(
+                    f"WMM2025 verify FAILED: {len(result.mismatches)} mismatch(es) "
+                    f"across {result.rows} NOAA test row(s)",
+                    file=sys.stderr,
+                )
+                for line in result.mismatches:
+                    print(line, file=sys.stderr)
+                return 1
+            print(f"WMM2025 verify OK: {result.rows} NOAA test values matched")
+            if args.lat is None and args.lon is None:
+                return 0
+        if args.lat is None or args.lon is None:
+            print("error: --lat and --lon are required unless --verify is used alone", file=sys.stderr)
+            return 2
+        iso = args.date
+        day = parse_iso_date(iso) if iso else today_utc()
+        iso = day.isoformat()
+        year = decimal_year_from_date(day)
+        result = field(args.lat, args.lon, args.alt_km, year)
+        print(format_field(result, iso_date=iso))
+        return 0
+    except WmmError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     os.chdir(ROOT)
     host = args.host or os.environ.get("HOST", "127.0.0.1")
@@ -78,6 +147,27 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--host", default=None)
     serve.add_argument("--port", default=None)
 
+    biomes = sub.add_parser("biomes", help="list, search, and read offline biome field supplements")
+    biomes_sub = biomes.add_subparsers(dest="biomes_cmd", required=True)
+    biomes_sub.add_parser("list", help="list the 12 biome supplements")
+    search = biomes_sub.add_parser("search", help="case-insensitive offline search of biome supplements")
+    search.add_argument("query")
+    search.add_argument("--limit", type=int, default=20, help="maximum matching lines to print")
+    show = biomes_sub.add_parser("show", help="print a biome supplement")
+    show.add_argument("slug")
+    show.add_argument("--section", default=None, help="print only a heading substring match")
+
+    decl = sub.add_parser("declination", help="offline NOAA WMM2025 magnetic declination and dip")
+    decl.add_argument("--lat", type=float, default=None, help="geodetic latitude, degrees")
+    decl.add_argument("--lon", type=float, default=None, help="geodetic longitude, degrees")
+    decl.add_argument("--alt-km", type=float, default=0.0, help="height above the WGS84 ellipsoid, km")
+    decl.add_argument("--date", default=None, help="YYYY-MM-DD (default: today UTC)")
+    decl.add_argument(
+        "--verify",
+        action="store_true",
+        help="validate the solver against NOAA WMM2025_TEST_VALUES.txt",
+    )
+
     args = parser.parse_args(argv)
     if args.cmd == "margin":
         return _cmd_margin(args)
@@ -87,6 +177,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_verify(args)
     if args.cmd == "serve":
         return _cmd_serve(args)
+    if args.cmd == "biomes":
+        return _cmd_biomes(args)
+    if args.cmd == "declination":
+        return _cmd_declination(args)
     parser.error("unknown command")
     return 2
 
