@@ -51,7 +51,7 @@ python -m isurvive export-offline --out isurvive-offline.html
 
 The static landing page is [`docs/index.html`](docs/index.html). `export-offline` writes a single airplane-mode HTML file after verifying `operator/knowledge/SHA256SUMS`.
 
-Biome supplements live in [`docs/biomes/`](docs/biomes/). Declination uses the offline NOAA WMM2025 coefficients in [`tools/wmm/data/WMM2025COF/`](tools/wmm/data/WMM2025COF/) and is valid 2025.0–2030.0. These notes are **NOT MEDICAL ADVICE**.
+Biome supplements live in [`docs/biomes/`](docs/biomes/). North America flora cards live in [`docs/flora/`](docs/flora/) and fauna pages in [`docs/fauna/`](docs/fauna/), with citations in [`docs/SOURCES-FLORA-FAUNA.md`](docs/SOURCES-FLORA-FAUNA.md). Declination uses the offline NOAA WMM2025 coefficients in [`tools/wmm/data/WMM2025COF/`](tools/wmm/data/WMM2025COF/) and is valid 2025.0–2030.0. These notes are **NOT MEDICAL ADVICE**. Never eat a wild plant on a single identification.
 
 Open http://127.0.0.1:8080
 

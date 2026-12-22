@@ -131,6 +131,8 @@ def _cmd_export_offline(args: argparse.Namespace) -> int:
     print(f"bytes: {result.bytes}")
     print(f"modules: {result.modules}")
     print(f"biomes: {result.biomes}")
+    print(f"flora: {result.flora}")
+    print(f"fauna: {result.fauna}")
     print(f"sha256: {result.sha256}")
     return 0
 
