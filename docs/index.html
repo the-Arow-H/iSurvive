@@ -24,6 +24,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 pre{white-space:pre-wrap;background:#101612;padding:.8rem;border-radius:8px;overflow-x:auto}
 ol.biomes{padding-left:1.2rem}
 ol.biomes li{margin:.35rem 0}
+blockquote{margin:.8rem 0;padding:.6rem .8rem;border-left:4px solid var(--ac);background:#3a2208}
 @media (max-width:420px){h1{font-size:1.4rem}.banner{font-size:.92rem}}
 </style>
 </head>
@@ -43,9 +44,46 @@ ol.biomes li{margin:.35rem 0}
 
 <section class="card" id="offline">
 <h2>One-command offline export</h2>
-<p>Build a single airplane-mode HTML file with the 11 knowledge modules, 12 biome supplements, search, WMM2025 declination anchors, and the kit BOM:</p>
+<p>Build a single airplane-mode HTML file with the 11 knowledge modules, 12 biome supplements, 16 flora pages, 6 fauna pages, search, WMM2025 declination anchors, and the kit BOM:</p>
 <pre>python -m isurvive export-offline --out isurvive-offline.html</pre>
 <p class="muted">The exporter verifies <code>operator/knowledge/SHA256SUMS</code> first and refuses to write a file if any hash mismatches. Open the generated HTML from disk; it needs no network.</p>
+</section>
+
+<section class="card" id="flora-fauna">
+<h2>Flora &amp; Fauna</h2>
+<p class="muted">North America field cards. Apache-2.0. NOT MEDICAL ADVICE.</p>
+<blockquote>
+<strong>Foraging safety.</strong> Never eat a wild plant on a single identification. Read every deadly-look-alike block. This guide does not cover mushrooms. Poison hemlock, water hemlock, death camas, and yew are not food. Check local hunting, fishing, and trapping laws before you take wildlife.
+</blockquote>
+<p>Flora rules and plant cards:</p>
+<ol class="biomes">
+<li><a href="flora/rules.md">Before you eat any wild plant</a></li>
+<li><a href="flora/amelanchier-alnifolia.md">Saskatoon serviceberry</a></li>
+<li><a href="flora/asimina-triloba.md">Pawpaw</a></li>
+<li><a href="flora/carya-ovata.md">Shagbark hickory</a></li>
+<li><a href="flora/diospyros-virginiana.md">Common persimmon</a></li>
+<li><a href="flora/fragaria-virginiana.md">Virginia strawberry</a></li>
+<li><a href="flora/juglans-nigra.md">Black walnut</a></li>
+<li><a href="flora/prunus-serotina.md">Black cherry</a></li>
+<li><a href="flora/prunus-virginiana.md">Chokecherry</a></li>
+<li><a href="flora/quercus-alba.md">White oak</a></li>
+<li><a href="flora/rubus-idaeus.md">American red raspberry</a></li>
+<li><a href="flora/sambucus-nigra-canadensis.md">Blue elderberry</a></li>
+<li><a href="flora/taraxacum-officinale.md">Common dandelion</a></li>
+<li><a href="flora/typha-latifolia.md">Broadleaf cattail</a></li>
+<li><a href="flora/urtica-dioica.md">Stinging nettle</a></li>
+<li><a href="flora/vaccinium-angustifolium.md">Lowbush blueberry</a></li>
+</ol>
+<p>Fauna pages:</p>
+<ol class="biomes">
+<li><a href="fauna/trapping-legality.md">Trapping and hunting law</a></li>
+<li><a href="fauna/small-game.md">Small game</a></li>
+<li><a href="fauna/fish.md">Fish</a></li>
+<li><a href="fauna/insects.md">Insects</a></li>
+<li><a href="fauna/field-dressing.md">Field dressing</a></li>
+<li><a href="fauna/cooking.md">Cooking temperatures and parasites</a></li>
+</ol>
+<p class="muted">Citations: <a href="SOURCES-FLORA-FAUNA.md">docs/SOURCES-FLORA-FAUNA.md</a></p>
 </section>
 
 <section class="card" id="biomes">
