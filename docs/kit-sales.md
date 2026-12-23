@@ -2,7 +2,11 @@
 
 Build step 1. A kit is not for sale until all five exist: **SKU**, **landed cost**, **photo**, **checkout**, **margin**.
 
-**ESTIMATE — NOT A VENDOR QUOTE.** Catalog dollar figures in `kits/catalog.json` and `kits/COSTING.md` are steward estimates until a vendor quote is pasted.
+> **Two catalogs.** `kits/catalog.json` (dated `2026-09-07`) holds legacy pre-stamp estimate SKUs (`ISV-FK-01`, `ISV-CM-01`, and the rest of that set). Those rows stay so existing simulator and costing tests keep working, including `python -m isurvive margin` and `tests/test_costing.py`.
+>
+> The stamped `K-01`..`K-05` launch source of truth is [`docs/kit/catalog.json`](kit/catalog.json) plus [`docs/kit/kit.html`](kit/kit.html): Hero-only `ISV-PD-PANEL`, list price `$134.99`, fee-inclusive ceil floor. After wholesale quotes arrive, fill [`docs/kit/SUPPLIER-QUOTE-SHEET.md`](kit/SUPPLIER-QUOTE-SHEET.md) and run `python -m isurvive quote-check`.
+
+**ESTIMATE — NOT A VENDOR QUOTE.** Catalog dollar figures in `kits/catalog.json` and `kits/COSTING.md` are steward estimates until a vendor quote is pasted. Stamped `docs/kit/` dollars are an illustrative retail snapshot (2026-12-21), pending wholesale quotes.
 
 ## Rule
 
