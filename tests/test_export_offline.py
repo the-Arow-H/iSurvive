@@ -125,6 +125,32 @@ def test_cli_export_offline_prints_summary(tmp_path, capsys):
     assert "sha256:" in printed
     digest = hashlib.sha256(out.read_bytes()).hexdigest()
     assert digest in printed
+    assert not Path(str(out) + ".sha256").exists()
+
+
+def test_export_offline_write_sha256_sidecar(tmp_path):
+    out = tmp_path / "isurvive-offline.html"
+    result = export_offline(out, write_sha256=True)
+    sidecar = Path(str(out) + ".sha256")
+    digest = hashlib.sha256(out.read_bytes()).hexdigest()
+    expected = f"{digest}  {out.name}\n"
+
+    assert result.sha256 == digest
+    assert sidecar.is_file()
+    assert sidecar.read_text(encoding="utf-8") == expected
+    assert sidecar.read_bytes() == expected.encode("utf-8")
+
+
+def test_cli_export_offline_write_sha256(tmp_path, capsys):
+    out = tmp_path / "guide.html"
+    assert main(["export-offline", "--out", str(out), "--write-sha256"]) == 0
+    printed = capsys.readouterr().out
+    sidecar = Path(str(out) + ".sha256")
+    digest = hashlib.sha256(out.read_bytes()).hexdigest()
+
+    assert digest in printed
+    assert sidecar.is_file()
+    assert sidecar.read_text(encoding="utf-8") == f"{digest}  {out.name}\n"
 
 
 def test_export_refuses_tampered_knowledge(tmp_path):
