@@ -2,7 +2,7 @@
 
 License: Apache-2.0. This file is honest about what is in the repository versus what is only planned.
 
-Status: `main` after PRs #4–#16. PR #3 is closed; its branch `cursor/na-field-guide-v01-ad55` is archived. Flora and fauna from that work were ported under Apache-2.0. The eight first-aid pages from that archive are ported under Apache-2.0 after D-01 clinical last-look on 2026-12-23.
+Status: `main` after PRs #4–#19. PR #3 is closed; its branch `cursor/na-field-guide-v01-ad55` is archived. Flora and fauna from that work were ported under Apache-2.0. The eight first-aid pages from that archive are ported under Apache-2.0 after D-01 clinical last-look on 2026-12-23.
 
 Phase 0 simulators print `SIMULATED`. They are software models of mesh and bad-actor behavior.
 
@@ -20,6 +20,8 @@ On `main`:
 - Single-file `isurvive export-offline` HTML exporter
 - Static `docs/index.html` landing page
 - Stamped `K-01`..`K-05` Hero-only storefront (`docs/kit/kit.html`, `docs/kit/catalog.json`). Hero SKU `ISV-PD-PANEL` list price `$134.99` is an illustrative retail snapshot pending wholesale quotes
+- K-06 sandbox readiness: separate `iSurvive sandbox` Stripe test-mode account `acct_1UprfxBPiGJMkn1J`, `charges_enabled: false`. A test-mode `ISV-PD-PANEL` Payment Link was created 2026-12-23 outside git. The Payment Link URL and any secret stay out of this tree
+- Launch-readiness preflight `python -m isurvive kit-check`
 - Clean-room `GROKBOT_STARTER.md` (human publish only)
 - **SIMULATED** multi-hop mesh relay with TTL, packet loss, battery drain, dedup, and store-and-forward
 - **SIMULATED** bad-actor detector for replay floods, forged hop counts, and malformed or spoofed relay packets
@@ -31,9 +33,9 @@ On `main`:
 
 ## Not built / gated
 
-- Live Stripe checkout (`K-06`, separate `iSurvive` Stripe account)
-- Wholesale quotes and purchase (`K-07` / `K-08`)
+- Live Stripe checkout (`K-07` / `K-08` quotes/purchase, live mode flip)
 - GitHub Pages publish
+- Origin seed push (`H-02`)
 - T-Watch or any other LoRa radio hardware (nothing purchased, nothing flashed)
 - Meshtastic firmware in this tree (GPL-3.0; do not vendor)
 - Cashu wallet or Cashu simulator

@@ -17,6 +17,7 @@ from isurvive.biomes import (
 from isurvive.catalog import ROOT, catalog
 from isurvive.costing import evaluate_catalog
 from isurvive.dual_host import verify_tags
+from isurvive.kit_check import add_kit_check_arguments, run_kit_check
 from isurvive.offline_export import DEFAULT_OUT_NAME, ExportError, export_offline
 from isurvive.quote_check import add_quote_check_arguments, run_quote_check
 from isurvive.simulators.knowledge_loader import KnowledgeTamperError
@@ -207,6 +208,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_quote_check_arguments(quote)
 
+    kit_check = sub.add_parser(
+        "kit-check",
+        help="launch-readiness preflight for the Hero kit storefront",
+    )
+    add_kit_check_arguments(kit_check)
+
     args = parser.parse_args(argv)
     if args.cmd == "margin":
         return _cmd_margin(args)
@@ -224,6 +231,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_export_offline(args)
     if args.cmd == "quote-check":
         return run_quote_check(args)
+    if args.cmd == "kit-check":
+        return run_kit_check(args)
     parser.error("unknown command")
     return 2
 
