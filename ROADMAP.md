@@ -2,7 +2,7 @@
 
 License: Apache-2.0. This file is honest about what is in the repository versus what is only planned.
 
-Status: `main` after PRs #4–#16. PR #3 is closed; its branch `cursor/na-field-guide-v01-ad55` is archived. Flora and fauna from that work were ported under Apache-2.0.
+Status: `main` after PRs #4–#16. PR #3 is closed; its branch `cursor/na-field-guide-v01-ad55` is archived. Flora and fauna from that work were ported under Apache-2.0. The eight first-aid pages from that archive are ported under Apache-2.0 after D-01 clinical last-look on 2026-12-23.
 
 Phase 0 simulators print `SIMULATED`. They are software models of mesh and bad-actor behavior.
 
@@ -15,6 +15,7 @@ On `main`:
 - 11 hash-checked `operator/knowledge/*.md` modules (`operator/knowledge/SHA256SUMS`)
 - 12 global non-clinical biome supplements (`docs/biomes/`)
 - 16 NA flora + 6 fauna Apache-2.0 field cards (`docs/flora/`, `docs/fauna/`, `docs/SOURCES-FLORA-FAUNA.md`)
+- 8 NA first-aid pages, D-01 clinical last-look cleared 2026-12-23 (`docs/first-aid/`, `docs/SOURCES-FIRST-AID.md`)
 - Offline NOAA WMM2025 declination CLI (`python -m isurvive declination`)
 - Single-file `isurvive export-offline` HTML exporter
 - Static `docs/index.html` landing page
@@ -33,7 +34,6 @@ On `main`:
 - Live Stripe checkout (`K-06`, separate `iSurvive` Stripe account)
 - Wholesale quotes and purchase (`K-07` / `K-08`)
 - GitHub Pages publish
-- Clinical last-look on the 8 archived first-aid drafts
 - T-Watch or any other LoRa radio hardware (nothing purchased, nothing flashed)
 - Meshtastic firmware in this tree (GPL-3.0; do not vendor)
 - Cashu wallet or Cashu simulator

@@ -31,7 +31,9 @@ from isurvive.wmm import (
 KIT_CATALOG = ROOT / "docs" / "kit" / "catalog.json"
 FLORA_DIR = ROOT / "docs" / "flora"
 FAUNA_DIR = ROOT / "docs" / "fauna"
+FIRST_AID_DIR = ROOT / "docs" / "first-aid"
 SOURCES_FLORA_FAUNA = ROOT / "docs" / "SOURCES-FLORA-FAUNA.md"
+SOURCES_FIRST_AID = ROOT / "docs" / "SOURCES-FIRST-AID.md"
 DEFAULT_OUT_NAME = "isurvive-offline.html"
 FLORA_FILES = (
     "rules.md",
@@ -59,12 +61,28 @@ FAUNA_FILES = (
     "field-dressing.md",
     "cooking.md",
 )
+FIRST_AID_FILES = (
+    "read-this-first.md",
+    "bleeding.md",
+    "hypothermia.md",
+    "heat-illness.md",
+    "fractures.md",
+    "burns.md",
+    "bites-stings.md",
+    "evacuate.md",
+)
 FORAGE_NOTICE = (
     "NOT MEDICAL ADVICE. Never eat a wild plant on a single identification. "
     "Read every deadly-look-alike block before any preparation note. "
     "This guide does not cover mushrooms. Poison hemlock, water hemlock, "
     "death camas, and yew are not food. Check local hunting, fishing, and "
     "trapping laws before you take wildlife."
+)
+FIRST_AID_NOTICE = (
+    "NOT MEDICAL ADVICE. These first-aid pages are general education from "
+    "public U.S. agency pages. They are not a diagnosis, a prescription, or a "
+    "substitute for hands-on training or emergency care. In an emergency call "
+    "911 (US/Canada) or your local emergency number."
 )
 _SOURCE_HEADING = re.compile(r"^##\s+(\S+)\s*$")
 _SOURCE_TITLE = re.compile(r"^-\s+Title:\s+(.*\S)\s*$")
@@ -140,6 +158,7 @@ class ExportResult:
     biomes: int
     flora: int
     fauna: int
+    first_aid: int
     sha256: str
 
 
@@ -158,7 +177,9 @@ def export_offline(
     biome_dir: Path | None = None,
     flora_dir: Path | None = None,
     fauna_dir: Path | None = None,
+    first_aid_dir: Path | None = None,
     sources_path: Path | None = None,
+    first_aid_sources_path: Path | None = None,
     catalog_path: Path | None = None,
     as_of: date | None = None,
 ) -> ExportResult:
@@ -169,8 +190,13 @@ def export_offline(
     biomes = load_biomes(biome_dir)
     flora = load_field_cards("flora", flora_dir)
     fauna = load_field_cards("fauna", fauna_dir)
+    first_aid = load_first_aid_pages(first_aid_dir)
     citations = load_flora_fauna_citations(sources_path)
+    first_aid_citations = load_first_aid_citations(first_aid_sources_path)
     _assert_card_citations(flora + fauna, citations)
+    _assert_card_citations(
+        first_aid, first_aid_citations, source_file="docs/SOURCES-FIRST-AID.md"
+    )
     catalog = _load_catalog(catalog_path)
     wmm_check = verify_against_noaa()
     if not wmm_check.ok:
@@ -179,7 +205,15 @@ def export_offline(
         )
     day = as_of or today_utc()
     html_text = render_offline_html(
-        modules, biomes, catalog, day, flora=flora, fauna=fauna, citations=citations
+        modules,
+        biomes,
+        catalog,
+        day,
+        flora=flora,
+        fauna=fauna,
+        first_aid=first_aid,
+        citations=citations,
+        first_aid_citations=first_aid_citations,
     )
     target = _resolve_out(out_path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -192,6 +226,7 @@ def export_offline(
         biomes=len(biomes),
         flora=len(flora),
         fauna=len(fauna),
+        first_aid=len(first_aid),
         sha256=hashlib.sha256(data).hexdigest(),
     )
 
@@ -204,15 +239,27 @@ def render_offline_html(
     *,
     flora: list[FieldCard] | None = None,
     fauna: list[FieldCard] | None = None,
+    first_aid: list[FieldCard] | None = None,
     citations: dict[str, str] | None = None,
+    first_aid_citations: dict[str, str] | None = None,
 ) -> str:
     module_nav, module_articles = _render_modules(modules)
     biome_options, biome_articles = _render_biomes(biomes)
     flora = flora if flora is not None else load_field_cards("flora")
     fauna = fauna if fauna is not None else load_field_cards("fauna")
+    first_aid = first_aid if first_aid is not None else load_first_aid_pages()
     citations = citations if citations is not None else load_flora_fauna_citations()
+    first_aid_citations = (
+        first_aid_citations
+        if first_aid_citations is not None
+        else load_first_aid_citations()
+    )
     field_options, field_articles = _render_field_cards(flora, fauna, citations)
+    first_aid_options, first_aid_articles = _render_first_aid_pages(
+        first_aid, first_aid_citations
+    )
     citation_html = _render_citation_index(citations)
+    first_aid_citation_html = _render_citation_index(first_aid_citations)
     decl_table = _render_declination(day)
     boil_html = _render_boil_helper()
     kit_html = _render_kit(catalog)
@@ -220,6 +267,7 @@ def render_offline_html(
     return _PAGE.format(
         notice=html.escape(TOP_NOTICE),
         forage=html.escape(FORAGE_NOTICE),
+        first_aid_notice=html.escape(FIRST_AID_NOTICE),
         banners=banners,
         module_nav=module_nav,
         module_articles=module_articles,
@@ -228,6 +276,9 @@ def render_offline_html(
         field_options=field_options,
         field_articles=field_articles,
         citation_html=citation_html,
+        first_aid_options=first_aid_options,
+        first_aid_articles=first_aid_articles,
+        first_aid_citation_html=first_aid_citation_html,
         decl_table=decl_table,
         boil_html=boil_html,
         kit_html=kit_html,
@@ -237,6 +288,7 @@ def render_offline_html(
         biome_count=len(biomes),
         flora_count=len(flora),
         fauna_count=len(fauna),
+        first_aid_count=len(first_aid),
     )
 
 
@@ -308,13 +360,58 @@ def load_field_cards(kind: str, directory: Path | None = None) -> list[FieldCard
     return cards
 
 
-def load_flora_fauna_citations(path: Path | None = None) -> dict[str, str]:
-    source = path or SOURCES_FLORA_FAUNA
+def load_first_aid_pages(directory: Path | None = None) -> list[FieldCard]:
+    folder = directory or FIRST_AID_DIR
+    if not folder.is_dir():
+        raise ExportError(f"first-aid directory missing: {folder}")
+    cards: list[FieldCard] = []
+    for name in FIRST_AID_FILES:
+        path = folder / name
+        if not path.is_file():
+            raise ExportError(f"first-aid page missing: {path}")
+        text = path.read_text(encoding="utf-8")
+        if "NOT MEDICAL ADVICE" not in text:
+            raise ExportError(f"{path.name} is missing the NOT MEDICAL ADVICE banner")
+        if "review: clinical-cleared" not in text:
+            raise ExportError(f"{path.name} is missing review: clinical-cleared")
+        if "reviewed_by: Arow Hieronymus (D-01, 2026-12-23)" not in text:
+            raise ExportError(f"{path.name} is missing the D-01 reviewed_by line")
+        if "last_reviewed: 2026-12-23" not in text:
+            raise ExportError(f"{path.name} is missing last_reviewed: 2026-12-23")
+        if (
+            "CC BY-SA" in text
+            or "pending-clinical" in text
+            or "LICENSE-CONTENT" in text
+            or re.search(r"\bMIT\b", text)
+        ):
+            raise ExportError(f"{path.name} still carries a stripped license or draft string")
+        meta, _body = split_frontmatter(text)
+        title = meta.get("title") or name.removesuffix(".md")
+        sources = _frontmatter_sources(text)
+        if not sources:
+            raise ExportError(f"{path.name} has no citation IDs")
+        cards.append(
+            FieldCard(
+                kind="first-aid",
+                slug=name.removesuffix(".md"),
+                title=title,
+                path=path,
+                text=text,
+                sources=sources,
+                plant=False,
+            )
+        )
+    if len(cards) != 8:
+        raise ExportError(f"expected 8 first-aid pages, found {len(cards)}")
+    return cards
+
+
+def _load_citation_file(source: Path, *, missing_label: str, empty_label: str) -> dict[str, str]:
     if not source.is_file():
-        raise ExportError(f"flora/fauna citations missing: {source}")
+        raise ExportError(f"{missing_label} missing: {source}")
     text = source.read_text(encoding="utf-8")
-    if "CC BY-SA" in text or re.search(r"\bMIT\b", text):
-        raise ExportError("flora/fauna citations still carry a stripped license string")
+    if "CC BY-SA" in text or "LICENSE-CONTENT" in text or re.search(r"\bMIT\b", text):
+        raise ExportError(f"{missing_label} still carry a stripped license string")
     citations: dict[str, str] = {}
     current: str | None = None
     for line in text.splitlines():
@@ -327,18 +424,42 @@ def load_flora_fauna_citations(path: Path | None = None) -> dict[str, str]:
         if title and current:
             citations[current] = title.group(1)
     if not citations:
-        raise ExportError("flora/fauna citations file has no IDs")
+        raise ExportError(empty_label)
     return citations
 
 
-def _assert_card_citations(cards: list[FieldCard], citations: dict[str, str]) -> None:
+def load_flora_fauna_citations(path: Path | None = None) -> dict[str, str]:
+    return _load_citation_file(
+        path or SOURCES_FLORA_FAUNA,
+        missing_label="flora/fauna citations",
+        empty_label="flora/fauna citations file has no IDs",
+    )
+
+
+def load_first_aid_citations(path: Path | None = None) -> dict[str, str]:
+    citations = _load_citation_file(
+        path or SOURCES_FIRST_AID,
+        missing_label="first-aid citations",
+        empty_label="first-aid citations file has no IDs",
+    )
+    if "project-disclaimer" in citations:
+        raise ExportError("first-aid citations still carry a stripped disclaimer entry")
+    return citations
+
+
+def _assert_card_citations(
+    cards: list[FieldCard],
+    citations: dict[str, str],
+    *,
+    source_file: str = "docs/SOURCES-FLORA-FAUNA.md",
+) -> None:
     missing: list[str] = []
     for card in cards:
         for source_id in card.sources:
             if source_id not in citations:
                 missing.append(f"{card.path.name}:{source_id}")
     if missing:
-        raise ExportError("citation IDs missing from docs/SOURCES-FLORA-FAUNA.md: " + ", ".join(missing))
+        raise ExportError(f"citation IDs missing from {source_file}: " + ", ".join(missing))
 
 
 def _load_catalog(catalog_path: Path | None) -> dict:
@@ -444,6 +565,43 @@ def _render_field_cards(
             raise ExportError(f"{card.path.name} rendered an external URL into the offline guide")
         articles.append(article)
     options.append("</optgroup>")
+    return "\n".join(options), "\n".join(articles)
+
+
+def _render_first_aid_pages(
+    pages: list[FieldCard],
+    citations: dict[str, str],
+) -> tuple[str, str]:
+    options: list[str] = []
+    articles: list[str] = []
+    for idx, card in enumerate(pages):
+        selected = " selected" if idx == 0 else ""
+        hidden = "" if idx == 0 else " hidden"
+        active = " active" if idx == 0 else ""
+        doc_id = f"{card.kind}-{card.slug}"
+        options.append(
+            f'<option value="{html.escape(doc_id, quote=True)}"{selected}>'
+            f"{html.escape(card.title)}</option>"
+        )
+        body_html = markdown_to_html(card.text)
+        cite_items = "".join(
+            f"<li><code>{html.escape(source_id)}</code> — "
+            f"{html.escape(citations.get(source_id, source_id))}</li>"
+            for source_id in card.sources
+        )
+        article = (
+            f'<article class="doc {html.escape(card.kind)}{active}" id="{html.escape(doc_id, quote=True)}" '
+            f'data-kind="{html.escape(card.kind, quote=True)}" '
+            f'data-title="{html.escape(card.title, quote=True)}"{hidden}>'
+            f"<h2>{html.escape(card.title)}</h2>"
+            f'<p class="meta">docs/first-aid/{html.escape(card.path.name)}</p>'
+            f"{body_html}"
+            f"<h3>Citations</h3><ul>{cite_items}</ul>"
+            f"</article>"
+        )
+        if _HTTP_URL.search(article):
+            raise ExportError(f"{card.path.name} rendered an external URL into the offline guide")
+        articles.append(article)
     return "\n".join(options), "\n".join(articles)
 
 
@@ -731,6 +889,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"biomes: {result.biomes}")
     print(f"flora: {result.flora}")
     print(f"fauna: {result.fauna}")
+    print(f"first-aid: {result.first_aid}")
     print(f"sha256: {result.sha256}")
     return 0
 
@@ -772,7 +931,7 @@ blockquote{{margin:.8rem 0;padding:.6rem .8rem;border-left:4px solid var(--ac);b
 pre,code{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:#101612;padding:.7rem;border-radius:8px}}
 .banner-src{{white-space:pre-wrap;background:#2a2108;color:#ffe9a8;border:1px solid #6a5310}}
-.forage-notice{{background:#3a2208;color:#ffe9a8;border-left:4px solid var(--ac);padding:.8rem 1rem;margin:0 0 1rem}}
+.forage-notice,.first-aid-notice{{background:#3a2208;color:#ffe9a8;border-left:4px solid var(--ac);padding:.8rem 1rem;margin:0 0 1rem}}
 .banner-list{{padding-left:1.1rem}}
 .hits{{margin:.6rem 0 1rem}}
 .hits button{{display:block;width:100%;text-align:left;margin:.3rem 0}}
@@ -800,14 +959,14 @@ img,svg{{max-width:100%}}
 @media print{{
   :root{{--bg:#fff;--fg:#000;--mut:#222;--ac:#000;--card:#fff;--bd:#000;--warn:#fff}}
   html,body{{background:#fff!important;color:#000!important;font:12pt/1.45 Georgia,"Times New Roman",serif}}
-  h1,h2,h3,th,.notice,.forage-notice{{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
+  h1,h2,h3,th,.notice,.forage-notice,.first-aid-notice{{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
   h1{{font-size:16pt}}
   h2{{font-size:14pt}}
   h3{{font-size:12pt}}
   header,main,footer{{max-width:none;padding:0}}
-  .tabs,.nav,.hits,.screen-only,.print-options,button,input,select,label[for=q],label[for=biome],label[for=field]{{display:none!important}}
+  .tabs,.nav,.hits,.screen-only,.print-options,button,input,select,label[for=q],label[for=biome],label[for=field],label[for=firstaid]{{display:none!important}}
   .panel,article.doc,article.doc[hidden]{{display:block!important}}
-  .notice,.forage-notice{{
+  .notice,.forage-notice,.first-aid-notice{{
     display:block!important;position:static!important;background:#fff!important;color:#000!important;
     border:2px solid #000;font-weight:700;padding:.5rem .6rem
   }}
@@ -819,7 +978,7 @@ img,svg{{max-width:100%}}
   .card,article.doc,.tool,table,blockquote,pre,.banner-src,.result-grid p,.boil-grid p{{
     border:1px solid #000;break-inside:avoid;page-break-inside:avoid
   }}
-  article.doc,article.biome,article.flora,article.fauna{{
+  article.doc,article.biome,article.flora,article.fauna,article.first-aid{{
     break-inside:avoid;page-break-inside:avoid;margin:0 0 12pt
   }}
   body.print-cards article.doc,body.print-cards .card{{
@@ -834,16 +993,17 @@ img,svg{{max-width:100%}}
 <body>
 <div class="notice" role="alert">{notice}</div>
 <header>
-<p class="lede">Apache-2.0 · airplane-mode field guide · {module_count} knowledge modules · {biome_count} biome supplements · {flora_count} flora pages · {fauna_count} fauna pages</p>
+<p class="lede">Apache-2.0 · airplane-mode field guide · {module_count} knowledge modules · {biome_count} biome supplements · {flora_count} flora pages · {fauna_count} fauna pages · {first_aid_count} first-aid pages</p>
 <h1>iSurvive offline guide</h1>
-<p>Self-contained copy for a phone or laptop with no network. Search, pick a biome, read flora and fauna cards, convert bearings with WMM2025 declination, check boil time by elevation, and review the hardware kit / self-source BOM.</p>
+<p>Self-contained copy for a phone or laptop with no network. Search, pick a biome, read first-aid pages and flora and fauna cards, convert bearings with WMM2025 declination, check boil time by elevation, and review the hardware kit / self-source BOM.</p>
 <div class="screen-only">
-<label for="q">Search modules, biomes, flora, and fauna</label>
-<input id="q" type="search" placeholder="Search water, cattail, declination, shelter…" autocomplete="off">
+<label for="q">Search modules, biomes, first aid, flora, and fauna</label>
+<input id="q" type="search" placeholder="Search water, cattail, bleeding, declination, shelter…" autocomplete="off">
 <div class="hits" id="hits" hidden></div>
 <div class="tabs" role="tablist">
 <button type="button" class="on" data-tab="guide">Guide</button>
 <button type="button" data-tab="biomes">Biomes</button>
+<button type="button" data-tab="firstaid">First aid</button>
 <button type="button" data-tab="field">Flora &amp; Fauna</button>
 <button type="button" data-tab="decl">Declination</button>
 <button type="button" data-tab="kit">Hardware kit / BOM</button>
@@ -864,6 +1024,16 @@ img,svg{{max-width:100%}}
 <select id="biome">{biome_options}</select>
 </div>
 {biome_articles}
+</section>
+<section class="panel" id="tab-firstaid">
+<h2>First aid</h2>
+<blockquote class="first-aid-notice print-keep" role="note">{first_aid_notice}</blockquote>
+<div class="screen-only">
+<label for="firstaid">First-aid page</label>
+<select id="firstaid">{first_aid_options}</select>
+</div>
+{first_aid_articles}
+{first_aid_citation_html}
 </section>
 <section class="panel" id="tab-field">
 <h2>Flora &amp; Fauna</h2>
@@ -887,6 +1057,7 @@ img,svg{{max-width:100%}}
 <section class="panel" id="tab-safety">
 <h2>NOT MEDICAL ADVICE banners</h2>
 <p class="print-keep">{notice}</p>
+<blockquote class="first-aid-notice print-keep" role="note">{first_aid_notice}</blockquote>
 <blockquote class="forage-notice print-keep" role="note">{forage}</blockquote>
 {banners}
 </section>
@@ -919,7 +1090,7 @@ function boilGuidance(feet){{
 }}
 (function(){{
 var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
-var panels={{guide:'tab-guide',biomes:'tab-biomes',field:'tab-field',decl:'tab-decl',kit:'tab-kit',safety:'tab-safety'}};
+var panels={{guide:'tab-guide',biomes:'tab-biomes',firstaid:'tab-firstaid',field:'tab-field',decl:'tab-decl',kit:'tab-kit',safety:'tab-safety'}};
 function showTab(name){{
   tabs.forEach(function(b){{b.className=b.getAttribute('data-tab')===name?'on':'';}});
   Object.keys(panels).forEach(function(k){{
@@ -931,9 +1102,9 @@ function openDoc(id){{
   var el=document.getElementById(id);
   if(!el)return;
   var kind=el.getAttribute('data-kind');
-  var tab=kind==='biome'?'biomes':(kind==='flora'||kind==='fauna')?'field':'guide';
+  var tab=kind==='biome'?'biomes':kind==='first-aid'?'firstaid':(kind==='flora'||kind==='fauna')?'field':'guide';
   showTab(tab);
-  var scope=tab==='biomes'?'#tab-biomes article.doc':tab==='field'?'#tab-field article.doc':'#tab-guide article.doc';
+  var scope=tab==='biomes'?'#tab-biomes article.doc':tab==='firstaid'?'#tab-firstaid article.doc':tab==='field'?'#tab-field article.doc':'#tab-guide article.doc';
   [].forEach.call(document.querySelectorAll(scope),function(a){{
     var on=a.id===id;
     var extra=a.getAttribute('data-kind');
@@ -941,6 +1112,7 @@ function openDoc(id){{
     a.className='doc'+(extra&&extra!=='module'?' '+extra:'')+(on?' active':'');
   }});
   if(kind==='biome'){{document.getElementById('biome').value=id;}}
+  if(kind==='first-aid'){{document.getElementById('firstaid').value=id;}}
   if(kind==='flora'||kind==='fauna'){{document.getElementById('field').value=id;}}
   [].forEach.call(document.querySelectorAll('#mod-nav .nav-btn'),function(btn){{
     btn.className='nav-btn'+(btn.getAttribute('data-open')===id?' active':'');
@@ -952,6 +1124,7 @@ function openDoc(id){{
   btn.addEventListener('click',function(){{openDoc(btn.getAttribute('data-open'));}});
 }});
 document.getElementById('biome').addEventListener('change',function(){{openDoc(this.value);}});
+document.getElementById('firstaid').addEventListener('change',function(){{openDoc(this.value);}});
 document.getElementById('field').addEventListener('change',function(){{openDoc(this.value);}});
 var hits=document.getElementById('hits');
 document.getElementById('q').addEventListener('input',function(){{
