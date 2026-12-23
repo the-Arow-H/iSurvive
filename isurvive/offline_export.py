@@ -182,6 +182,7 @@ def export_offline(
     first_aid_sources_path: Path | None = None,
     catalog_path: Path | None = None,
     as_of: date | None = None,
+    write_sha256: bool = False,
 ) -> ExportResult:
     verify(knowledge_dir)
     modules = load_knowledge(knowledge_dir)
@@ -219,6 +220,10 @@ def export_offline(
     target.parent.mkdir(parents=True, exist_ok=True)
     data = html_text.encode("utf-8")
     target.write_bytes(data)
+    digest = hashlib.sha256(data).hexdigest()
+    if write_sha256:
+        sidecar = Path(str(target) + ".sha256")
+        sidecar.write_text(f"{digest}  {target.name}\n", encoding="utf-8")
     return ExportResult(
         path=target.resolve(),
         bytes=len(data),
@@ -227,7 +232,7 @@ def export_offline(
         flora=len(flora),
         fauna=len(fauna),
         first_aid=len(first_aid),
-        sha256=hashlib.sha256(data).hexdigest(),
+        sha256=digest,
     )
 
 
@@ -874,9 +879,14 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_OUT_NAME,
         help=f"output HTML path (default: ./{DEFAULT_OUT_NAME})",
     )
+    parser.add_argument(
+        "--write-sha256",
+        action="store_true",
+        help="also write <out>.sha256 in sha256sum -c format",
+    )
     args = parser.parse_args(argv)
     try:
-        result = export_offline(args.out)
+        result = export_offline(args.out, write_sha256=args.write_sha256)
     except KnowledgeTamperError as exc:
         print(f"REFUSED: hash-checked knowledge verification failed: {exc}", file=sys.stderr)
         return 1

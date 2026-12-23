@@ -122,7 +122,7 @@ def _cmd_declination(args: argparse.Namespace) -> int:
 
 def _cmd_export_offline(args: argparse.Namespace) -> int:
     try:
-        result = export_offline(args.out)
+        result = export_offline(args.out, write_sha256=args.write_sha256)
     except KnowledgeTamperError as exc:
         print(f"REFUSED: hash-checked knowledge verification failed: {exc}", file=sys.stderr)
         return 1
@@ -200,6 +200,11 @@ def main(argv: list[str] | None = None) -> int:
         "--out",
         default=DEFAULT_OUT_NAME,
         help=f"output HTML path (default: ./{DEFAULT_OUT_NAME})",
+    )
+    export.add_argument(
+        "--write-sha256",
+        action="store_true",
+        help="also write <out>.sha256 in sha256sum -c format",
     )
 
     quote = sub.add_parser(
