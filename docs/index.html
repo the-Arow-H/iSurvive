@@ -44,7 +44,7 @@ blockquote{margin:.8rem 0;padding:.6rem .8rem;border-left:4px solid var(--ac);ba
 
 <section class="card" id="offline">
 <h2>One-command offline export</h2>
-<p>Build a single airplane-mode HTML file with the 11 knowledge modules, 12 biome supplements, 16 flora pages, 6 fauna pages, search, WMM2025 declination anchors, and the kit BOM:</p>
+<p>Build a single airplane-mode HTML file with the 11 knowledge modules, 12 biome supplements, 8 first-aid pages, 16 flora pages, 6 fauna pages, search, WMM2025 declination anchors, and the kit BOM:</p>
 <pre>python -m isurvive export-offline --out isurvive-offline.html</pre>
 <p class="muted">The exporter verifies <code>operator/knowledge/SHA256SUMS</code> first and refuses to write a file if any hash mismatches. Open the generated HTML from disk; it needs no network.</p>
 </section>
@@ -84,6 +84,25 @@ blockquote{margin:.8rem 0;padding:.6rem .8rem;border-left:4px solid var(--ac);ba
 <li><a href="fauna/cooking.md">Cooking temperatures and parasites</a></li>
 </ol>
 <p class="muted">Citations: <a href="SOURCES-FLORA-FAUNA.md">docs/SOURCES-FLORA-FAUNA.md</a></p>
+</section>
+
+<section class="card" id="first-aid">
+<h2>First aid</h2>
+<p class="muted">North America first-aid pages. Apache-2.0. NOT MEDICAL ADVICE. D-01 clinical last-look cleared 2026-12-23.</p>
+<blockquote>
+<strong>NOT MEDICAL ADVICE.</strong> These pages are general education. They are not a diagnosis, a prescription, or a substitute for hands-on training or emergency care. In an emergency call 911 or your local emergency number.
+</blockquote>
+<ol class="biomes">
+<li><a href="first-aid/read-this-first.md">Read this before the first-aid pages</a></li>
+<li><a href="first-aid/bleeding.md">Bleeding control</a></li>
+<li><a href="first-aid/hypothermia.md">Hypothermia and frostbite</a></li>
+<li><a href="first-aid/heat-illness.md">Heat illness</a></li>
+<li><a href="first-aid/fractures.md">Fractures and splinting</a></li>
+<li><a href="first-aid/burns.md">Burns</a></li>
+<li><a href="first-aid/bites-stings.md">Bites and stings</a></li>
+<li><a href="first-aid/evacuate.md">When to evacuate</a></li>
+</ol>
+<p class="muted">Citations: <a href="SOURCES-FIRST-AID.md">docs/SOURCES-FIRST-AID.md</a></p>
 </section>
 
 <section class="card" id="biomes">
