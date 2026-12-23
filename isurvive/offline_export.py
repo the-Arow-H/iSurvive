@@ -20,6 +20,7 @@ from isurvive.simulators.knowledge_loader import (
     verify,
 )
 from isurvive.wmm import (
+    MagneticField,
     WmmError,
     decimal_year_from_date,
     field,
@@ -213,6 +214,7 @@ def render_offline_html(
     field_options, field_articles = _render_field_cards(flora, fauna, citations)
     citation_html = _render_citation_index(citations)
     decl_table = _render_declination(day)
+    boil_html = _render_boil_helper()
     kit_html = _render_kit(catalog)
     banners = _collect_banners(biomes)
     return _PAGE.format(
@@ -227,6 +229,7 @@ def render_offline_html(
         field_articles=field_articles,
         citation_html=citation_html,
         decl_table=decl_table,
+        boil_html=boil_html,
         kit_html=kit_html,
         as_of=html.escape(day.isoformat()),
         disclosure=html.escape(DISCLOSURE),
@@ -469,28 +472,132 @@ def _collect_banners(biomes) -> str:
     return "<ul class='banner-list'>" + "".join(blocks) + "</ul>"
 
 
+def wrap_bearing(degrees: float) -> float:
+    """Normalize a bearing onto [0, 360)."""
+    return (degrees % 360.0 + 360.0) % 360.0
+
+
+def true_to_magnetic(true_deg: float, decl_deg: float) -> float:
+    """True → Magnetic: M = (T − D) mod 360. East D is +, West D is −."""
+    return wrap_bearing(true_deg - decl_deg)
+
+
+def magnetic_to_true(mag_deg: float, decl_deg: float) -> float:
+    """Magnetic → True: T = (M + D) mod 360. East D is +, West D is −."""
+    return wrap_bearing(mag_deg + decl_deg)
+
+
+def elevation_to_feet(value: float, unit: str) -> float:
+    if unit == "m":
+        return value * 3.280839895
+    if unit == "ft":
+        return value
+    raise ValueError(f"unknown elevation unit: {unit}")
+
+
+def boil_minutes(feet: float, cutoff_ft: float) -> int:
+    """Rolling-boil minutes: 3 above the cutoff, 1 at or below it."""
+    return 3 if feet > cutoff_ft else 1
+
+
+def boil_guidance(feet: float) -> dict[str, int]:
+    """D-16 side-by-side boil times for a field elevation in feet."""
+    return {
+        "epa": boil_minutes(feet, 5000.0),
+        "cdc_nps": boil_minutes(feet, 6500.0),
+        "isurvive": boil_minutes(feet, 5000.0),
+    }
+
+
+def _declination_rows(day: date) -> list[tuple[str, str, float, float, MagneticField]]:
+    year = decimal_year_from_date(day)
+    rows: list[tuple[str, str, float, float, MagneticField]] = []
+    for biome, place, lat, lon, alt in ANCHORS:
+        rows.append((biome, place, lat, lon, field(lat, lon, alt, year)))
+    return rows
+
+
 def _render_declination(day: date) -> str:
     year = decimal_year_from_date(day)
+    computed = _declination_rows(day)
     rows: list[str] = []
-    for biome, place, lat, lon, alt in ANCHORS:
-        result = field(lat, lon, alt, year)
+    options: list[str] = []
+    west_example = None
+    east_example = None
+    for idx, (biome, place, lat, lon, result) in enumerate(computed):
+        # Use the same 2-decimal signed value printed in the table so the
+        # converter, examples, and hand checks stay consistent.
+        signed = float(f"{result.declination_deg:.2f}")
         rows.append(
-            "<tr>"
+            "<tr class='decl-row' tabindex='0' "
+            f"data-decl='{signed:.2f}' data-place='{html.escape(place, quote=True)}' "
+            f"data-idx='{idx}'>"
             f"<td>{html.escape(biome)}</td>"
             f"<td>{html.escape(place)}</td>"
             f"<td class='n'>{lat:.3f}</td>"
             f"<td class='n'>{lon:.3f}</td>"
             f"<td class='n'>{html.escape(result.declination_ew)}</td>"
-            f"<td class='n'>{result.declination_deg:+.2f}</td>"
+            f"<td class='n'>{signed:+.2f}</td>"
             f"<td class='n'>{result.inclination_deg:+.2f}</td>"
             "</tr>"
         )
+        hemi = "East +" if signed >= 0 else "West −"
+        options.append(
+            f'<option value="{idx}" data-decl="{signed:.2f}">'
+            f"{html.escape(place)} ({signed:+.2f}°, {hemi})</option>"
+        )
+        if west_example is None and signed < 0:
+            west_example = (place, signed)
+        if east_example is None and signed > 0:
+            east_example = (place, signed)
     note = (
         f"Computed at export time with the iSurvive WMM2025 solver for {day.isoformat()} "
         f"(decimal year {year:.4f}). Positive declination is east of true north. "
         "WMM2025 is valid 2025.0–2030.0. Re-check near polar blackout zones. "
-        "These figures are a reference table, not a substitute for a local compass check."
+        "These figures are a reference table, not a substitute for a local compass check. "
+        "Click a row or pick an anchor to load its signed declination into the bearing converter."
     )
+    example_bits: list[str] = []
+    if west_example is not None:
+        place, signed = west_example
+        mag = true_to_magnetic(100.0, signed)
+        true_back = magnetic_to_true(mag, signed)
+        example_bits.append(
+            f"West − example: {html.escape(place)} D={signed:+.2f}°. "
+            f"True 100° → Magnetic {mag:.2f}°. Magnetic {mag:.2f}° → True {true_back:.2f}°."
+        )
+    if east_example is not None:
+        place, signed = east_example
+        mag = true_to_magnetic(100.0, signed)
+        true_back = magnetic_to_true(mag, signed)
+        example_bits.append(
+            f"East + example: {html.escape(place)} D={signed:+.2f}°. "
+            f"True 100° → Magnetic {mag:.2f}°. Magnetic {mag:.2f}° → True {true_back:.2f}°."
+        )
+    examples = " ".join(example_bits)
+    converter = f"""
+<section class="card tool" id="bearing-converter">
+<h3>Bearing converter</h3>
+<p>Declination is signed degrees: East is <b>+</b>, West is <b>−</b>. Memory aid: <b>East is least, West is best</b>. Subtract east declination from a true bearing to get magnetic (the magnetic number is least). West declination makes the magnetic bearing larger (best / bigger).</p>
+<p class="formula">True → Magnetic: <code>M = (T − D) mod 360</code></p>
+<p class="formula">Magnetic → True: <code>T = (M + D) mod 360</code></p>
+<p class="meta" id="bearing-examples">{examples}</p>
+<div class="screen-only">
+<label for="decl-anchor">Anchor point</label>
+<select id="decl-anchor">{''.join(options)}</select>
+<label for="decl-d">Declination D (signed degrees)</label>
+<input id="decl-d" type="number" step="0.01" inputmode="decimal" value="{float(f'{computed[0][4].declination_deg:.2f}'):.2f}">
+<label for="decl-bearing">Bearing (0–360)</label>
+<input id="decl-bearing" type="number" min="0" max="360" step="0.1" inputmode="decimal" value="100">
+</div>
+<p id="bearing-loaded" class="meta">Loaded D from {html.escape(computed[0][1])}: {float(f'{computed[0][4].declination_deg:.2f}'):+.2f}°</p>
+<div class="result-grid" id="bearing-out" aria-live="polite">
+<p><b>True → Magnetic</b><br><span id="out-mag">—</span></p>
+<p><b>Magnetic → True</b><br><span id="out-true">—</span></p>
+</div>
+<p class="meta">These conversions use the loaded signed D. They are a field aid, not a substitute for a local compass check.</p>
+</section>
+"""
     return (
         f"<p>{html.escape(note)}</p>"
         "<div class='tw'><table id='decl'><thead><tr>"
@@ -499,7 +606,42 @@ def _render_declination(day: date) -> str:
         "</tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table></div>"
+        + converter
     )
+
+
+def _render_boil_helper() -> str:
+    return """
+<section class="card tool print-keep" id="boil-helper">
+<h2>Elevation boil-time helper</h2>
+<p class="print-keep"><b>NOT MEDICAL ADVICE.</b> Non-clinical water-rule helper only. Decision <b>D-16</b>: show EPA and CDC/NPS side by side, then the iSurvive default.</p>
+<p>EPA uses a <b>5,000 ft</b> cutoff. CDC/NPS use a <b>6,500 ft</b> cutoff. Both call for a 1-minute rolling boil at or below their line and 3 minutes above it. iSurvive default: <b>3 min rolling boil above 5,000 ft</b>, <b>1 min below</b>.</p>
+<table class="boil-table">
+<thead><tr><th>Rule</th><th>Cutoff</th><th>At or below</th><th>Above cutoff</th></tr></thead>
+<tbody>
+<tr><td>EPA</td><td>5,000 ft (1,524 m)</td><td>1 min rolling boil</td><td>3 min rolling boil</td></tr>
+<tr><td>CDC/NPS</td><td>6,500 ft (1,981 m)</td><td>1 min rolling boil</td><td>3 min rolling boil</td></tr>
+<tr><td>iSurvive default</td><td>5,000 ft (1,524 m)</td><td>1 min rolling boil</td><td>3 min rolling boil</td></tr>
+</tbody>
+</table>
+<div class="screen-only">
+<p>Elevation unit</p>
+<div class="unit-toggle" role="group" aria-label="Elevation unit">
+<button type="button" class="on" id="boil-ft" data-unit="ft">Feet</button>
+<button type="button" id="boil-m" data-unit="m">Meters</button>
+</div>
+<label for="boil-elev">Elevation</label>
+<input id="boil-elev" type="number" min="0" step="1" inputmode="decimal" value="6000">
+</div>
+<div class="boil-grid" id="boil-out" aria-live="polite">
+<p><b>EPA (5,000 ft cutoff)</b><br><span id="boil-epa">3 min rolling boil</span></p>
+<p><b>CDC/NPS (6,500 ft cutoff)</b><br><span id="boil-cdc">1 min rolling boil</span></p>
+<p><b>iSurvive default</b><br><span id="boil-isv">3 min rolling boil</span></p>
+</div>
+<p class="meta" id="boil-elev-readout">6000 ft · 1829 m</p>
+<blockquote class="forage-notice print-keep" role="note"><b>D-18.</b> Boiling does not remove nitrate, salt, or fuel. Filters and boiling are germ tools. If water may hold chemicals, salt, or fuel, choose a better source. Boiling can concentrate what remains. NOT MEDICAL ADVICE.</blockquote>
+</section>
+"""
 
 
 def _cents(value: int | None) -> str:
@@ -612,9 +754,9 @@ h1{{margin:.2rem 0 .4rem;font-size:1.6rem}}
 .meta{{overflow-wrap:anywhere;word-break:break-word}}
 .tabs,.nav{{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}}
 button,select,input{{font:inherit}}
-.tabs button,.nav-btn,.hits button{{background:#1b241d;color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:.55rem .75rem;min-height:44px}}
-.tabs button.on,.nav-btn.active{{background:var(--ac);color:#111;border-color:var(--ac);font-weight:700}}
-input[type=search],select{{width:100%;max-width:100%;padding:.7rem;border-radius:8px;border:1px solid var(--bd);background:#101612;color:var(--fg);min-height:44px}}
+.tabs button,.nav-btn,.hits button,.unit-toggle button{{background:#1b241d;color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:.55rem .75rem;min-height:44px}}
+.tabs button.on,.nav-btn.active,.unit-toggle button.on{{background:var(--ac);color:#111;border-color:var(--ac);font-weight:700}}
+input[type=search],input[type=number],select{{width:100%;max-width:100%;padding:.7rem;border-radius:8px;border:1px solid var(--bd);background:#101612;color:var(--fg);min-height:44px}}
 .panel{{display:none}}
 .panel.on{{display:block}}
 .card,article.doc{{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:1rem;margin:0 0 1rem;scroll-margin-top:4.5rem;max-width:100%;overflow-wrap:anywhere}}
@@ -636,16 +778,56 @@ pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:#101612;padding:.7re
 .hits button{{display:block;width:100%;text-align:left;margin:.3rem 0}}
 a{{color:var(--ac)}}
 img,svg{{max-width:100%}}
+.tool label{{display:block;margin:.55rem 0 .2rem}}
+.formula{{font-variant-numeric:tabular-nums}}
+.decl-row{{cursor:pointer}}
+.decl-row:hover,.decl-row.picked{{background:#1b241d}}
+.unit-toggle{{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .6rem}}
+.unit-toggle button.on{{background:var(--ac);color:#111;border-color:var(--ac);font-weight:700}}
+.result-grid,.boil-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin:.8rem 0}}
+.result-grid p,.boil-grid p{{margin:0;padding:.7rem;border:1px solid var(--bd);border-radius:8px;background:#101612}}
+.boil-table{{min-width:0}}
+.boil-table td:first-child,.boil-table th:first-child{{white-space:nowrap}}
+.print-options{{margin:.6rem 0 0}}
+.print-options label{{display:flex;align-items:center;gap:.5rem;min-height:44px}}
 @media (max-width:420px){{
   h1{{font-size:1.35rem}}
   table{{min-width:560px}}
+  .boil-table{{min-width:0}}
   .notice{{font-size:.92rem}}
+  .result-grid,.boil-grid{{grid-template-columns:1fr}}
 }}
 @media print{{
-  :root{{--bg:#fff;--fg:#000;--mut:#333;--ac:#000;--card:#fff;--bd:#999;--warn:#fff}}
-  .tabs,.nav,input,select,.hits{{display:none}}
-  .panel,article.doc{{display:block!important}}
-  .notice{{position:static;border:2px solid #000}}
+  :root{{--bg:#fff;--fg:#000;--mut:#222;--ac:#000;--card:#fff;--bd:#000;--warn:#fff}}
+  html,body{{background:#fff!important;color:#000!important;font:12pt/1.45 Georgia,"Times New Roman",serif}}
+  h1,h2,h3,th,.notice,.forage-notice{{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
+  h1{{font-size:16pt}}
+  h2{{font-size:14pt}}
+  h3{{font-size:12pt}}
+  header,main,footer{{max-width:none;padding:0}}
+  .tabs,.nav,.hits,.screen-only,.print-options,button,input,select,label[for=q],label[for=biome],label[for=field]{{display:none!important}}
+  .panel,article.doc,article.doc[hidden]{{display:block!important}}
+  .notice,.forage-notice{{
+    display:block!important;position:static!important;background:#fff!important;color:#000!important;
+    border:2px solid #000;font-weight:700;padding:.5rem .6rem
+  }}
+  .print-keep{{display:block!important;background:#fff!important;color:#000!important}}
+  .card,article.doc,.tool,table,blockquote,pre,.banner-src,.result-grid p,.boil-grid p,
+  .decl-row,.decl-row:hover,.decl-row.picked,tr,td,th{{
+    background:#fff!important;color:#000!important;box-shadow:none
+  }}
+  .card,article.doc,.tool,table,blockquote,pre,.banner-src,.result-grid p,.boil-grid p{{
+    border:1px solid #000;break-inside:avoid;page-break-inside:avoid
+  }}
+  article.doc,article.biome,article.flora,article.fauna{{
+    break-inside:avoid;page-break-inside:avoid;margin:0 0 12pt
+  }}
+  body.print-cards article.doc,body.print-cards .card{{
+    break-after:page;page-break-after:always
+  }}
+  a{{color:#000;text-decoration:none}}
+  table{{min-width:0;width:100%}}
+  .tw{{overflow:visible}}
 }}
 </style>
 </head>
@@ -654,7 +836,8 @@ img,svg{{max-width:100%}}
 <header>
 <p class="lede">Apache-2.0 · airplane-mode field guide · {module_count} knowledge modules · {biome_count} biome supplements · {flora_count} flora pages · {fauna_count} fauna pages</p>
 <h1>iSurvive offline guide</h1>
-<p>Self-contained copy for a phone or laptop with no network. Search, pick a biome, read flora and fauna cards, check WMM2025 declination anchors, and review the hardware kit / self-source BOM.</p>
+<p>Self-contained copy for a phone or laptop with no network. Search, pick a biome, read flora and fauna cards, convert bearings with WMM2025 declination, check boil time by elevation, and review the hardware kit / self-source BOM.</p>
+<div class="screen-only">
 <label for="q">Search modules, biomes, flora, and fauna</label>
 <input id="q" type="search" placeholder="Search water, cattail, declination, shelter…" autocomplete="off">
 <div class="hits" id="hits" hidden></div>
@@ -666,22 +849,29 @@ img,svg{{max-width:100%}}
 <button type="button" data-tab="kit">Hardware kit / BOM</button>
 <button type="button" data-tab="safety">Safety banners</button>
 </div>
+<p class="print-options"><label><input id="print-cards" type="checkbox"> Print one card per page (binder / laminate)</label></p>
+</div>
 </header>
 <main>
 <section class="panel on" id="tab-guide">
+{boil_html}
 <nav class="nav" id="mod-nav">{module_nav}</nav>
 {module_articles}
 </section>
 <section class="panel" id="tab-biomes">
+<div class="screen-only">
 <label for="biome">Biome supplement</label>
 <select id="biome">{biome_options}</select>
+</div>
 {biome_articles}
 </section>
 <section class="panel" id="tab-field">
 <h2>Flora &amp; Fauna</h2>
-<blockquote class="forage-notice" role="note">{forage}</blockquote>
+<blockquote class="forage-notice print-keep" role="note">{forage}</blockquote>
+<div class="screen-only">
 <label for="field">Flora card or fauna page</label>
 <select id="field">{field_options}</select>
+</div>
 {field_articles}
 {citation_html}
 </section>
@@ -696,8 +886,8 @@ img,svg{{max-width:100%}}
 </section>
 <section class="panel" id="tab-safety">
 <h2>NOT MEDICAL ADVICE banners</h2>
-<p>{notice}</p>
-<blockquote class="forage-notice" role="note">{forage}</blockquote>
+<p class="print-keep">{notice}</p>
+<blockquote class="forage-notice print-keep" role="note">{forage}</blockquote>
 {banners}
 </section>
 </main>
@@ -705,6 +895,28 @@ img,svg{{max-width:100%}}
 <p class="disc">Apache-2.0. Provided "AS IS". {notice} Dollars: {disclosure}.</p>
 </footer>
 <script>
+function wrapBearing(deg){{
+  var n=Number(deg);
+  if(!isFinite(n))return NaN;
+  return ((n%360)+360)%360;
+}}
+function trueToMagnetic(trueDeg,declDeg){{
+  return wrapBearing(Number(trueDeg)-Number(declDeg));
+}}
+function magneticToTrue(magDeg,declDeg){{
+  return wrapBearing(Number(magDeg)+Number(declDeg));
+}}
+function elevationToFeet(value,unit){{
+  var n=Number(value);
+  if(!isFinite(n)||n<0)return NaN;
+  return unit==='m'?n*3.280839895:n;
+}}
+function boilMinutes(feet,cutoff){{
+  return feet>cutoff?3:1;
+}}
+function boilGuidance(feet){{
+  return {{epa:boilMinutes(feet,5000),cdcNps:boilMinutes(feet,6500),isurvive:boilMinutes(feet,5000)}};
+}}
 (function(){{
 var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
 var panels={{guide:'tab-guide',biomes:'tab-biomes',field:'tab-field',decl:'tab-decl',kit:'tab-kit',safety:'tab-safety'}};
@@ -764,6 +976,138 @@ document.getElementById('q').addEventListener('input',function(){{
   hits.hidden=false;
   if(!found){{hits.textContent='No matches.';}}
 }});
+var printCards=document.getElementById('print-cards');
+if(printCards){{
+  printCards.addEventListener('change',function(){{
+    document.body.className=this.checked?'print-cards':'';
+  }});
+}}
+function formatBearing(value){{
+  return isFinite(value)?value.toFixed(2)+'°':'—';
+}}
+function loadDeclination(signed,place,idx){{
+  var d=document.getElementById('decl-d');
+  var sel=document.getElementById('decl-anchor');
+  if(d)d.value=Number(signed).toFixed(2);
+  if(sel&&idx!=null)sel.value=String(idx);
+  var loaded=document.getElementById('bearing-loaded');
+  if(loaded){{
+    var n=Number(signed);
+    var hemi=n>=0?'East +':'West −';
+    loaded.textContent='Loaded D from '+(place||'manual entry')+': '+(n>=0?'+':'')+n.toFixed(2)+'° ('+hemi+')';
+  }}
+  [].forEach.call(document.querySelectorAll('#decl .decl-row'),function(row){{
+    row.className='decl-row'+(String(row.getAttribute('data-idx'))===String(idx)?' picked':'');
+  }});
+  updateBearing();
+}}
+function updateBearing(){{
+  var dEl=document.getElementById('decl-d');
+  var bEl=document.getElementById('decl-bearing');
+  var magEl=document.getElementById('out-mag');
+  var trueEl=document.getElementById('out-true');
+  if(!dEl||!bEl||!magEl||!trueEl)return;
+  var d=Number(dEl.value);
+  var b=Number(bEl.value);
+  if(!isFinite(d)||!isFinite(b)||b<0||b>360){{
+    magEl.textContent='Enter a bearing from 0 to 360.';
+    trueEl.textContent='Enter a bearing from 0 to 360.';
+    return;
+  }}
+  var mag=trueToMagnetic(b,d);
+  var tru=magneticToTrue(b,d);
+  magEl.textContent='If '+b.toFixed(1)+'° is true, magnetic is '+formatBearing(mag)+'  [M = (T − D) mod 360]';
+  trueEl.textContent='If '+b.toFixed(1)+'° is magnetic, true is '+formatBearing(tru)+'  [T = (M + D) mod 360]';
+}}
+var declTable=document.getElementById('decl');
+if(declTable){{
+  declTable.addEventListener('click',function(ev){{
+    var row=ev.target.closest?ev.target.closest('.decl-row'):null;
+    if(!row)return;
+    loadDeclination(row.getAttribute('data-decl'),row.getAttribute('data-place'),row.getAttribute('data-idx'));
+  }});
+  declTable.addEventListener('keydown',function(ev){{
+    if(ev.key!=='Enter'&&ev.key!==' ')return;
+    var row=ev.target.closest?ev.target.closest('.decl-row'):null;
+    if(!row)return;
+    ev.preventDefault();
+    loadDeclination(row.getAttribute('data-decl'),row.getAttribute('data-place'),row.getAttribute('data-idx'));
+  }});
+}}
+var declAnchor=document.getElementById('decl-anchor');
+if(declAnchor){{
+  declAnchor.addEventListener('change',function(){{
+    var opt=this.options[this.selectedIndex];
+    var row=document.querySelector('#decl .decl-row[data-idx="'+this.value+'"]');
+    loadDeclination(opt.getAttribute('data-decl'),row?row.getAttribute('data-place'):opt.textContent,this.value);
+  }});
+}}
+var declD=document.getElementById('decl-d');
+var declB=document.getElementById('decl-bearing');
+if(declD)declD.addEventListener('input',function(){{
+  var loaded=document.getElementById('bearing-loaded');
+  var n=Number(this.value);
+  if(loaded&&isFinite(n)){{
+    var hemi=n>=0?'East +':'West −';
+    loaded.textContent='Loaded D from manual entry: '+(n>=0?'+':'')+n.toFixed(2)+'° ('+hemi+')';
+  }}
+  [].forEach.call(document.querySelectorAll('#decl .decl-row'),function(row){{
+    row.className='decl-row';
+  }});
+  updateBearing();
+}});
+if(declB)declB.addEventListener('input',updateBearing);
+updateBearing();
+var boilUnit='ft';
+function updateBoil(){{
+  var input=document.getElementById('boil-elev');
+  var epa=document.getElementById('boil-epa');
+  var cdc=document.getElementById('boil-cdc');
+  var isv=document.getElementById('boil-isv');
+  var readout=document.getElementById('boil-elev-readout');
+  if(!input||!epa||!cdc||!isv)return;
+  var feet=elevationToFeet(input.value,boilUnit);
+  if(!isFinite(feet)){{
+    epa.textContent='Enter a non-negative elevation.';
+    cdc.textContent='Enter a non-negative elevation.';
+    isv.textContent='Enter a non-negative elevation.';
+    if(readout)readout.textContent='';
+    return;
+  }}
+  var g=boilGuidance(feet);
+  epa.textContent=g.epa+' min rolling boil';
+  cdc.textContent=g.cdcNps+' min rolling boil';
+  isv.textContent=g.isurvive+' min rolling boil (3 min above 5,000 ft, 1 min below)';
+  var meters=feet/3.280839895;
+  if(readout)readout.textContent=feet.toFixed(0)+' ft · '+meters.toFixed(0)+' m';
+}}
+function setBoilUnit(unit){{
+  var input=document.getElementById('boil-elev');
+  if(input&&isFinite(Number(input.value))){{
+    var feet=elevationToFeet(input.value,boilUnit);
+    if(isFinite(feet))input.value=unit==='m'?(feet/3.280839895).toFixed(1):feet.toFixed(1);
+  }}
+  boilUnit=unit;
+  var ftBtn=document.getElementById('boil-ft');
+  var mBtn=document.getElementById('boil-m');
+  if(ftBtn)ftBtn.className=unit==='ft'?'on':'';
+  if(mBtn)mBtn.className=unit==='m'?'on':'';
+  updateBoil();
+}}
+var boilFt=document.getElementById('boil-ft');
+var boilM=document.getElementById('boil-m');
+var boilElev=document.getElementById('boil-elev');
+if(boilFt)boilFt.addEventListener('click',function(){{setBoilUnit('ft');}});
+if(boilM)boilM.addEventListener('click',function(){{setBoilUnit('m');}});
+if(boilElev)boilElev.addEventListener('input',updateBoil);
+updateBoil();
+window.iSurviveOffline={{
+  wrapBearing:wrapBearing,
+  trueToMagnetic:trueToMagnetic,
+  magneticToTrue:magneticToTrue,
+  elevationToFeet:elevationToFeet,
+  boilGuidance:boilGuidance
+}};
 }})();
 </script>
 </body>

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import html
+import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -14,7 +16,16 @@ from isurvive.biomes import load_biomes
 from isurvive.catalog import ROOT
 from isurvive.cli import main
 from isurvive.markdown_html import markdown_to_html
-from isurvive.offline_export import DISCLOSURE, ExportError, export_offline
+from isurvive.offline_export import (
+    DISCLOSURE,
+    ExportError,
+    boil_guidance,
+    elevation_to_feet,
+    export_offline,
+    magnetic_to_true,
+    true_to_magnetic,
+    wrap_bearing,
+)
 from isurvive.simulators.knowledge_loader import KNOWLEDGE_DIR, KnowledgeTamperError
 
 KNOWLEDGE_NAMES = (
@@ -65,6 +76,8 @@ def test_export_offline_writes_self_contained_html(tmp_path):
 
     assert result.modules == 11
     assert result.biomes == 12
+    assert result.flora == 16
+    assert result.fauna == 6
     assert result.bytes == out.stat().st_size
     assert result.sha256 == digest
     assert text.startswith("<!doctype html>")
@@ -178,3 +191,158 @@ def test_hero_price_guard(tmp_path):
     )
     with pytest.raises(ExportError, match="134.99"):
         export_offline(tmp_path / "x.html", catalog_path=catalog)
+
+
+def _wrap_bearing(degrees: float) -> float:
+    return (degrees % 360.0 + 360.0) % 360.0
+
+
+def test_export_print_styles_and_field_tools(tmp_path):
+    out = tmp_path / "isurvive-offline.html"
+    result = export_offline(out)
+    text = out.read_text(encoding="utf-8")
+    compact = re.sub(r"\s+", "", text)
+
+    assert result.modules == 11
+    assert result.biomes == 12
+    assert result.flora == 16
+    assert result.fauna == 6
+    assert text.count('data-kind="module"') == 11
+    assert text.count('data-kind="biome"') == 12
+    assert text.count('data-kind="flora"') == 16
+    assert text.count('data-kind="fauna"') == 6
+
+    assert "@media print" in text
+    assert "background:#fff" in compact
+    assert "break-inside:avoid" in compact
+    assert "page-break-inside:avoid" in compact
+    assert "page-break-after:always" in compact
+    assert "print-cards" in text
+    print_css = text.split("@media print", 1)[1].split("</style>", 1)[0]
+    assert ".notice" in print_css
+    assert ".forage-notice" in print_css
+    assert "display:block!important" in print_css.replace(" ", "")
+    assert "NOT MEDICAL ADVICE" in text
+    assert "Never eat a wild plant on a single identification" in text
+
+    assert 'id="bearing-converter"' in text
+    assert 'id="decl-anchor"' in text
+    assert 'id="decl-d"' in text
+    assert 'id="decl-bearing"' in text
+    assert "East is least, West is best" in text
+    assert "M = (T − D) mod 360" in text
+    assert "T = (M + D) mod 360" in text
+    assert "West − example" in text
+    assert "East + example" in text
+    assert "class='decl-row'" in text
+    assert "data-decl=" in text
+
+    west = re.search(r"data-decl='(-[0-9.]+)' data-place='Asheville NC'", text)
+    east = re.search(r"data-decl='([0-9.]+)' data-place='Phoenix AZ'", text)
+    assert "decl-row.picked" in print_css
+    assert "background:#fff!important" in print_css.replace(" ", "")
+    assert west and east
+    west_d = float(west.group(1))
+    east_d = float(east.group(1))
+    assert west_d < 0
+    assert east_d > 0
+    west_mag = _wrap_bearing(100.0 - west_d)
+    east_mag = _wrap_bearing(100.0 - east_d)
+    assert west_mag > 100.0
+    assert east_mag < 100.0
+    assert abs(true_to_magnetic(100.0, west_d) - west_mag) < 1e-9
+    assert abs(magnetic_to_true(west_mag, west_d) - 100.0) < 1e-9
+    assert abs(true_to_magnetic(100.0, east_d) - east_mag) < 1e-9
+    assert abs(magnetic_to_true(east_mag, east_d) - 100.0) < 1e-9
+    assert abs(true_to_magnetic(2.0, 7.5) - 354.5) < 1e-9
+    assert wrap_bearing(-5.5) == 354.5
+    west_example = re.search(
+        r"West − example: Asheville NC D=([+-]?[0-9.]+)°. True 100° → Magnetic ([0-9.]+)°",
+        text,
+    )
+    east_example = re.search(
+        r"East \+ example: Phoenix AZ D=([+-]?[0-9.]+)°. True 100° → Magnetic ([0-9.]+)°",
+        text,
+    )
+    assert west_example and east_example
+    assert float(west_example.group(1)) < 0
+    assert float(east_example.group(1)) > 0
+    assert float(west_example.group(2)) > 100
+    assert float(east_example.group(2)) < 100
+    assert abs(float(west_example.group(2)) - west_mag) < 0.02
+    assert abs(float(east_example.group(2)) - east_mag) < 0.02
+
+    assert 'id="boil-helper"' in text
+    assert "D-16" in text
+    assert "D-18" in text
+    assert "5,000 ft" in text
+    assert "6,500 ft" in text
+    assert "3 min rolling boil above 5,000 ft" in text
+    assert "1 min below" in text
+    assert "Boiling does not remove nitrate, salt, or fuel" in text
+    assert 'id="boil-ft"' in text
+    assert 'id="boil-m"' in text
+    assert 'id="boil-elev"' in text
+    assert boil_guidance(6000) == {"epa": 3, "cdc_nps": 1, "isurvive": 3}
+    assert boil_guidance(5000) == {"epa": 1, "cdc_nps": 1, "isurvive": 1}
+    assert boil_guidance(6500) == {"epa": 3, "cdc_nps": 1, "isurvive": 3}
+    assert boil_guidance(6500.1) == {"epa": 3, "cdc_nps": 3, "isurvive": 3}
+    assert abs(elevation_to_feet(1524, "m") - 5000) < 1.0
+
+    assert EXT_ASSET.search(text) is None
+    assert FONT_HTTP.search(text) is None
+    assert "@import" not in text
+    assert "cdn." not in text.lower()
+    assert "fetch(" not in text
+    assert "XMLHttpRequest" not in text
+    assert LIVE_STRIPE.search(text) is None
+
+
+def test_bearing_and_boil_math_via_node(tmp_path):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    out = tmp_path / "guide.html"
+    export_offline(out)
+    script = r"""
+const fs = require('fs');
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const math = script.split('(function(){')[0];
+eval(math);
+const west = Number(html.match(/data-decl='(-[0-9.]+)' data-place='Asheville NC'/)[1]);
+const east = Number(html.match(/data-decl='([0-9.]+)' data-place='Phoenix AZ'/)[1]);
+const payload = {
+  westDecl: west,
+  eastDecl: east,
+  westMag: trueToMagnetic(100, west),
+  westTrue: magneticToTrue(trueToMagnetic(100, west), west),
+  eastMag: trueToMagnetic(100, east),
+  eastTrue: magneticToTrue(trueToMagnetic(100, east), east),
+  wrapWest: trueToMagnetic(2, 7.5),
+  boil6000ft: boilGuidance(elevationToFeet(6000, 'ft')),
+  boil6000m: boilGuidance(elevationToFeet(1829, 'm')),
+  boil5000: boilGuidance(5000),
+  boil6501: boilGuidance(6501)
+};
+process.stdout.write(JSON.stringify(payload));
+"""
+    proc = subprocess.run(
+        [node, "-e", script, str(out)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    data = json.loads(proc.stdout)
+    assert data["westDecl"] < 0
+    assert data["eastDecl"] > 0
+    assert data["westMag"] > 100
+    assert data["eastMag"] < 100
+    assert abs(data["westTrue"] - 100) < 1e-9
+    assert abs(data["eastTrue"] - 100) < 1e-9
+    assert abs(data["wrapWest"] - 354.5) < 1e-9
+    assert data["boil6000ft"] == {"epa": 3, "cdcNps": 1, "isurvive": 3}
+    assert data["boil5000"] == {"epa": 1, "cdcNps": 1, "isurvive": 1}
+    assert data["boil6501"] == {"epa": 3, "cdcNps": 3, "isurvive": 3}
+    assert data["boil6000m"]["epa"] == 3
+    assert data["boil6000m"]["isurvive"] == 3
