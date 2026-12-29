@@ -19,6 +19,8 @@ p,li{overflow-wrap:anywhere}
 .hero{border-color:var(--ac);border-width:2px}
 .big{font-size:1.8rem;font-weight:700;color:var(--ac);margin:.2rem 0}
 a{color:var(--ac)}
+details{margin:.8rem 0}
+summary{cursor:pointer;color:var(--mut)}
 .btn{display:inline-block;background:var(--ac);color:#111;font-weight:700;text-decoration:none;border-radius:8px;padding:.7rem 1rem;min-height:44px}
 code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 pre{white-space:pre-wrap;background:#101612;padding:.8rem;border-radius:8px;overflow-x:auto}
@@ -33,12 +35,17 @@ blockquote{margin:.8rem 0;padding:.6rem .8rem;border-left:4px solid var(--ac);ba
 <main>
 <p class="lede">Apache-2.0 · offline phone/laptop guide · repairable hardware kit</p>
 <h1>iSurvive</h1>
+<p>iSurvive sells the ISV-PD-PANEL portable solar panel kit (FlexSolar A60) and provides a free Apache-2.0 offline survival guide.</p>
 <p>Survival knowledge for the problems you face, kept on your own device. This static site is the public entry for the Apache-2.0 offline field guide and the Hero hardware kit. Nothing here loads a CDN, tracker, or live payment URL.</p>
+<p><a href="customer-policies.html">Customer policies</a> (draft; terms not yet filled in)</p>
 
 <section class="card hero" id="kit">
 <h2>Hardware kit</h2>
-<p>Hero launch SKU <code>ISV-PD-PANEL</code>, stamped list price <span class="big">$134.99</span>.</p>
+<p>Hero launch SKU <code>ISV-PD-PANEL</code> portable solar panel kit (FlexSolar A60), stamped list price <span class="big">$134.99</span>.</p>
+<details>
+<summary>Price snapshot and checkout wiring notes</summary>
 <p class="muted">Every dollar figure is an illustrative retail snapshot (2026-12-21), pending wholesale quotes. Checkout Variant A is ready: Stripe Payment Links + static <code>kit.html</code>. The Payment Link URL stays empty in git, so checkout stays closed.</p>
+</details>
 <p><a class="btn" href="kit/kit.html">Open kit page — ISV-PD-PANEL $134.99</a></p>
 </section>
 
@@ -135,7 +142,7 @@ blockquote{margin:.8rem 0;padding:.6rem .8rem;border-left:4px solid var(--ac);ba
 <p class="muted">Source: the public iSurvive repository. No medical or personal data belongs in this tree.</p>
 </section>
 <footer>
-<p><small>NOT MEDICAL ADVICE. Hardware and open-source guide only. Apache-2.0.</small></p>
+<p><small>NOT MEDICAL ADVICE. Hardware and open-source guide only. Apache-2.0. <a href="customer-policies.html">Customer policies</a>.</small></p>
 </footer>
 </main>
 </body>

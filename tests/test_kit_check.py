@@ -31,7 +31,17 @@ def _paths(docs: Path) -> list[str]:
         str(docs / "kit" / "kit.html"),
         "--index-html",
         str(docs / "index.html"),
+        "--policies-html",
+        str(docs / "customer-policies.html"),
     ]
+
+
+def _fill_stripe_site_policies(docs: Path) -> None:
+    path = docs / "customer-policies.html"
+    text = path.read_text(encoding="utf-8")
+    text = text.replace("DRAFT", "READY")
+    text = text.replace("[TBD:", "[READY:")
+    path.write_text(text, encoding="utf-8")
 
 
 def _load_catalog(docs: Path) -> dict:
@@ -173,3 +183,169 @@ def test_price_below_fee_inclusive_floor_fails(
     assert "FAIL  K-03/K-04 math" in out
     assert "13456" in out
     assert "13457" in out
+
+
+def test_default_check_scans_policy_page(capsys: pytest.CaptureFixture[str]):
+    assert main([]) == 0
+    out = capsys.readouterr().out
+    assert "PASS  secret hygiene" in out
+    assert "PASS  NOT MEDICAL ADVICE" in out
+    assert "PASS  external resources" in out
+    assert "PASS  local links" in out
+    policies = (DOCS / "customer-policies.html").read_text(encoding="utf-8")
+    assert "DRAFT" in policies
+    assert "[TBD:" in policies
+    assert "NOT MEDICAL ADVICE" in policies
+    for section_id in (
+        "contact",
+        "returns",
+        "refunds",
+        "disputes",
+        "cancellations",
+        "shipping",
+    ):
+        assert f'id="{section_id}"' in policies
+
+
+def test_policy_page_missing_disclaimer_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    policies = docs / "customer-policies.html"
+    policies.write_text(
+        policies.read_text(encoding="utf-8").replace(
+            "NOT MEDICAL ADVICE", "DISCLAIMER REMOVED"
+        ),
+        encoding="utf-8",
+    )
+    assert main(_paths(docs)) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  NOT MEDICAL ADVICE" in out
+    assert "customer-policies.html" in out
+
+
+def test_policy_page_secret_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    docs = _copy_docs(tmp_path)
+    policies = docs / "customer-policies.html"
+    policies.write_text(
+        policies.read_text(encoding="utf-8") + "\n<!-- sk_test_policyprobe -->\n",
+        encoding="utf-8",
+    )
+    assert main(_paths(docs)) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  secret hygiene" in out
+    assert "customer-policies.html" in out
+
+
+def test_policy_page_stripe_url_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    docs = _copy_docs(tmp_path)
+    policies = docs / "customer-policies.html"
+    policies.write_text(
+        policies.read_text(encoding="utf-8")
+        + f'\n<a href="{TEST_PAYMENT_URL}">pay</a>\n',
+        encoding="utf-8",
+    )
+    assert main(_paths(docs)) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  Stripe URL hygiene" in out
+
+
+def test_policy_page_external_resource_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    policies = docs / "customer-policies.html"
+    policies.write_text(
+        policies.read_text(encoding="utf-8").replace(
+            "</body>",
+            '<script src="https://cdn.example.invalid/policies.js"></script>\n</body>',
+        ),
+        encoding="utf-8",
+    )
+    assert main(_paths(docs)) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  external resources" in out
+
+
+def test_policy_page_broken_internal_link_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    policies = docs / "customer-policies.html"
+    policies.write_text(
+        policies.read_text(encoding="utf-8").replace(
+            'href="index.html"',
+            'href="missing-page.html"',
+        ),
+        encoding="utf-8",
+    )
+    assert main(_paths(docs)) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  local links" in out
+
+
+def test_require_stripe_site_fails_while_draft(
+    capsys: pytest.CaptureFixture[str],
+):
+    assert main(["--require-stripe-site"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  stripe site policies" in out
+    assert "DRAFT" in out
+    assert "[TBD:" in out
+    assert cli_main(["kit-check", "--require-stripe-site"]) == 1
+
+
+def test_require_stripe_site_passes_when_filled(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    _fill_stripe_site_policies(docs)
+    assert main(_paths(docs) + ["--require-stripe-site"]) == 0
+    out = capsys.readouterr().out
+    assert "PASS  stripe site policies" in out
+    assert out.strip().endswith("PASS")
+
+
+def test_require_stripe_site_missing_section_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    _fill_stripe_site_policies(docs)
+    policies = docs / "customer-policies.html"
+    policies.write_text(
+        policies.read_text(encoding="utf-8").replace('id="returns"', 'id="returns-removed"'),
+        encoding="utf-8",
+    )
+    assert main(_paths(docs) + ["--require-stripe-site"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  stripe site policies" in out
+    assert "returns" in out
+
+
+def test_require_stripe_site_missing_storefront_link_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    _fill_stripe_site_policies(docs)
+    index_html = docs / "index.html"
+    index_html.write_text(
+        index_html.read_text(encoding="utf-8").replace(
+            "customer-policies.html", "kit/kit.html"
+        ),
+        encoding="utf-8",
+    )
+    assert main(_paths(docs) + ["--require-stripe-site"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  stripe site policies" in out
+    assert "index.html does not link" in out
+
+
+def test_require_stripe_site_missing_policy_page_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    (docs / "customer-policies.html").unlink()
+    assert main(_paths(docs) + ["--require-stripe-site"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL" in out
+    assert "customer-policies.html" in out

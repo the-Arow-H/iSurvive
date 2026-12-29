@@ -2,7 +2,7 @@
 
 License: Apache-2.0. This file is honest about what is in the repository versus what is only planned.
 
-Status: `main` after PRs #4–#19. PR #3 is closed; its branch `cursor/na-field-guide-v01-ad55` is archived. Flora and fauna from that work were ported under Apache-2.0. The eight first-aid pages from that archive are ported under Apache-2.0 after D-01 clinical last-look on 2026-12-23.
+Status: `main` after PRs #4–#21. PR #3 is closed; its branch `cursor/na-field-guide-v01-ad55` is archived. Flora and fauna from that work were ported under Apache-2.0. The eight first-aid pages from that archive are ported under Apache-2.0 after D-01 clinical last-look on 2026-12-23.
 
 Phase 0 simulators print `SIMULATED`. They are software models of mesh and bad-actor behavior.
 
@@ -34,7 +34,7 @@ On `main`:
 ## Not built / gated
 
 - Live Stripe checkout (`K-07` / `K-08` quotes/purchase, live mode flip)
-- GitHub Pages publish
+- Public storefront deployment on a commercial-use host
 - Origin seed push (`H-02`)
 - T-Watch or any other LoRa radio hardware (nothing purchased, nothing flashed)
 - Meshtastic firmware in this tree (GPL-3.0; do not vendor)
@@ -71,5 +71,5 @@ Cashu simulation was named in the older Phase 0 list. This port skips wallet cod
 - Apache-2.0 for this repository
 - GPL code stays unvendored
 - Reticulum stays out of this tree (custom license, AI-training clause)
-- Clinical pages stay gated on Sir's last-look
+- On 2026-12-24 Sir waived pre-ship clinical last-look for iSurvive first-aid and treatment-adjacent content. Review may happen after deployment. NOT MEDICAL ADVICE plus CI and review gates remain.
 - Agents draft; humans merge

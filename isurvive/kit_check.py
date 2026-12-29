@@ -31,9 +31,20 @@ from isurvive.kit_pricing import (
 DEFAULT_CATALOG = Path("docs/kit/catalog.json")
 DEFAULT_KIT_HTML = Path("docs/kit/kit.html")
 DEFAULT_INDEX_HTML = Path("docs/index.html")
+DEFAULT_POLICIES_HTML = Path("docs/customer-policies.html")
 
 HERO_SKU = "ISV-PD-PANEL"
 DISCLAIMER = "NOT MEDICAL ADVICE"
+REQUIRED_POLICY_SECTION_IDS = (
+    "contact",
+    "returns",
+    "refunds",
+    "disputes",
+    "cancellations",
+    "shipping",
+)
+DRAFT_MARKER = "DRAFT"
+TBD_PLACEHOLDER_RE = re.compile(r"\[TBD:")
 
 SECRET_PREFIXES = (
     "sk_live_",
@@ -74,6 +85,7 @@ class KitCheckResult:
     checks: list[CheckLine] = field(default_factory=list)
     hero: dict[str, Any] = field(default_factory=dict)
     allow_test_url: bool = False
+    require_stripe_site: bool = False
 
     @property
     def passed(self) -> bool:
@@ -87,6 +99,7 @@ class KitCheckResult:
             "pass": self.passed,
             "result": "PASS" if self.passed else "FAIL",
             "allow_test_url": self.allow_test_url,
+            "require_stripe_site": self.require_stripe_site,
             "checks": [item.as_dict() for item in self.checks],
         }
         payload.update(self.hero)
@@ -346,7 +359,7 @@ def _check_secrets(files: dict[str, str], result: KitCheckResult) -> None:
     result.add(
         "secret hygiene",
         True,
-        "no Stripe secret/key prefixes in catalog.json, kit.html, or index.html",
+        "no Stripe secret/key prefixes in catalog.json, kit.html, index.html, or customer-policies.html",
     )
 
 
@@ -359,7 +372,11 @@ def _check_disclaimer(files: dict[str, str], result: KitCheckResult) -> None:
             "missing NOT MEDICAL ADVICE in " + ", ".join(missing_html),
         )
         return
-    result.add("NOT MEDICAL ADVICE", True, "kit.html and index.html contain NOT MEDICAL ADVICE")
+    result.add(
+        "NOT MEDICAL ADVICE",
+        True,
+        "kit.html, index.html, and customer-policies.html contain NOT MEDICAL ADVICE",
+    )
 
 
 def _check_external_resources(
@@ -433,31 +450,121 @@ def _check_local_links(
     result.add("local links", True, "local relative href/src attributes resolve to files")
 
 
+def _html_ids(text: str) -> set[str]:
+    parsed = _scan_html(text)
+    found: set[str] = set()
+    for _tag, attrs in parsed.tags:
+        section_id = attrs.get("id", "").strip()
+        if section_id:
+            found.add(section_id)
+    return found
+
+
+def _html_links_to(html_path: Path, text: str, target: Path) -> bool:
+    parsed = _scan_html(text)
+    html_dir = html_path.resolve().parent
+    target_resolved = target.resolve()
+    for tag, attrs in parsed.tags:
+        if tag != "a":
+            continue
+        value = attrs.get("href", "")
+        if _ignored_local_target(value) or _attr_is_external(value):
+            continue
+        rel = _local_target_path(value)
+        if not rel:
+            continue
+        if (html_dir / rel).resolve() == target_resolved:
+            return True
+    return False
+
+
+def _check_stripe_site(
+    *,
+    policies_path: Path,
+    policies_text: str | None,
+    kit_html_path: Path,
+    kit_html_text: str,
+    index_html_path: Path,
+    index_html_text: str,
+    result: KitCheckResult,
+) -> None:
+    problems: list[str] = []
+    if policies_text is None or not policies_path.is_file():
+        result.add(
+            "stripe site policies",
+            False,
+            f"missing policy page: {policies_path}",
+        )
+        return
+
+    missing_ids = [
+        section_id
+        for section_id in REQUIRED_POLICY_SECTION_IDS
+        if section_id not in _html_ids(policies_text)
+    ]
+    if missing_ids:
+        problems.append("missing section id(s): " + ", ".join(missing_ids))
+    if not _html_links_to(index_html_path, index_html_text, policies_path):
+        problems.append(f"{index_html_path.name} does not link to {policies_path.name}")
+    if not _html_links_to(kit_html_path, kit_html_text, policies_path):
+        problems.append(f"{kit_html_path.name} does not link to {policies_path.name}")
+    if DRAFT_MARKER in policies_text:
+        problems.append(f"{policies_path.name} still contains a DRAFT marker")
+    if TBD_PLACEHOLDER_RE.search(policies_text):
+        problems.append(f"{policies_path.name} still contains a [TBD: placeholder")
+
+    if problems:
+        result.add("stripe site policies", False, "; ".join(problems))
+        return
+    result.add(
+        "stripe site policies",
+        True,
+        "policy page has required sections, storefront links, and no DRAFT or [TBD: placeholders",
+    )
+
+
 def evaluate_kit_check(
     *,
     catalog: str | Path | None = None,
     kit_html: str | Path | None = None,
     index_html: str | Path | None = None,
+    policies_html: str | Path | None = None,
     allow_test_url: bool = False,
+    require_stripe_site: bool = False,
 ) -> KitCheckResult:
-    result = KitCheckResult(allow_test_url=allow_test_url)
+    result = KitCheckResult(
+        allow_test_url=allow_test_url,
+        require_stripe_site=require_stripe_site,
+    )
     catalog_path = _resolve_path(catalog, DEFAULT_CATALOG)
     kit_html_path = _resolve_path(kit_html, DEFAULT_KIT_HTML)
     index_html_path = _resolve_path(index_html, DEFAULT_INDEX_HTML)
+    policies_path = _resolve_path(policies_html, DEFAULT_POLICIES_HTML)
 
     missing = [
         str(path)
-        for path in (catalog_path, kit_html_path, index_html_path)
+        for path in (catalog_path, kit_html_path, index_html_path, policies_path)
         if not path.is_file()
     ]
     if missing:
         result.add("input files", False, "missing file(s): " + ", ".join(missing))
+        if require_stripe_site:
+            _check_stripe_site(
+                policies_path=policies_path,
+                policies_text=None,
+                kit_html_path=kit_html_path,
+                kit_html_text="",
+                index_html_path=index_html_path,
+                index_html_text="",
+                result=result,
+            )
         return result
 
     try:
         catalog_text = _read_text(catalog_path)
         kit_html_text = _read_text(kit_html_path)
         index_html_text = _read_text(index_html_path)
+        policies_text = _read_text(policies_path)
         catalog_data = json.loads(catalog_text)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         result.add("input files", False, f"could not read launch files: {exc}")
@@ -471,10 +578,12 @@ def evaluate_kit_check(
         catalog_path.name: catalog_text,
         kit_html_path.name: kit_html_text,
         index_html_path.name: index_html_text,
+        policies_path.name: policies_text,
     }
     html_files = {
         kit_html_path.name: (kit_html_path, kit_html_text),
         index_html_path.name: (index_html_path, index_html_text),
+        policies_path.name: (policies_path, policies_text),
     }
 
     _check_launch_scope(catalog_data, result)
@@ -487,11 +596,25 @@ def evaluate_kit_check(
     )
     _check_secrets(files, result)
     _check_disclaimer(
-        {kit_html_path.name: kit_html_text, index_html_path.name: index_html_text},
+        {
+            kit_html_path.name: kit_html_text,
+            index_html_path.name: index_html_text,
+            policies_path.name: policies_text,
+        },
         result,
     )
     _check_external_resources(html_files, result)
     _check_local_links(html_files, result)
+    if require_stripe_site:
+        _check_stripe_site(
+            policies_path=policies_path,
+            policies_text=policies_text,
+            kit_html_path=kit_html_path,
+            kit_html_text=kit_html_text,
+            index_html_path=index_html_path,
+            index_html_text=index_html_text,
+            result=result,
+        )
     return result
 
 
@@ -530,9 +653,22 @@ def add_kit_check_arguments(parser: argparse.ArgumentParser) -> None:
         help="path to docs/index.html",
     )
     parser.add_argument(
+        "--policies-html",
+        default=str(DEFAULT_POLICIES_HTML),
+        help="path to docs/customer-policies.html",
+    )
+    parser.add_argument(
         "--allow-test-url",
         action="store_true",
         help="allow https://buy.stripe.com/test_... Payment Link URLs",
+    )
+    parser.add_argument(
+        "--require-stripe-site",
+        action="store_true",
+        help=(
+            "also require a filled customer-policies page linked from both "
+            "storefront pages, with no DRAFT marker or [TBD: placeholders"
+        ),
     )
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
 
@@ -542,7 +678,9 @@ def run_kit_check(args: argparse.Namespace) -> int:
         catalog=args.catalog,
         kit_html=args.kit_html,
         index_html=args.index_html,
+        policies_html=getattr(args, "policies_html", None),
         allow_test_url=args.allow_test_url,
+        require_stripe_site=getattr(args, "require_stripe_site", False),
     )
     if args.json:
         json.dump(result.as_dict(), sys.stdout, indent=2)
@@ -558,7 +696,7 @@ def main(argv: list[str] | None = None) -> int:
         description=(
             "Launch-readiness preflight for the Hero kit storefront: "
             "K-01 scope, K-03/K-04 floors, Stripe URL/secret hygiene, "
-            "and static-site safety."
+            "static-site safety, and optional --require-stripe-site policy checks."
         ),
     )
     add_kit_check_arguments(parser)

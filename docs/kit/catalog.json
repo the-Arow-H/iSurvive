@@ -53,8 +53,8 @@
   "items": [
     {
       "sku": "ISV-PD-PANEL",
-      "name": "ISV-PD-PANEL Foldable USB-C PD solar panel",
-      "category": "Foldable USB-C PD solar panel",
+      "name": "ISV-PD-PANEL Portable USB-C PD solar panel",
+      "category": "Portable USB-C PD solar panel",
       "item_type": "sku",
       "selected_variant": "sweet_spot",
       "vendor_sku": "FlexSolar A60 60W (flexsolarenergies.com, direct)",
