@@ -215,7 +215,10 @@ def main(argv: list[str] | None = None) -> int:
 
     kit_check = sub.add_parser(
         "kit-check",
-        help="launch-readiness preflight for the Hero kit storefront",
+        help=(
+            "launch-readiness preflight for the Hero kit storefront; "
+            "pass --require-stripe-site before giving a public address to Stripe"
+        ),
     )
     add_kit_check_arguments(kit_check)
 
