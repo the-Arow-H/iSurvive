@@ -45,6 +45,8 @@ REQUIRED_POLICY_SECTION_IDS = (
 )
 DRAFT_MARKER = "DRAFT"
 TBD_PLACEHOLDER_RE = re.compile(r"\[TBD:")
+TBD_PLACEHOLDER_TEXT_RE = re.compile(r"\[TBD:[^\]]*\]")
+CONTACT_PLACEHOLDER = "[TBD: iSurvive support email]"
 
 SECRET_PREFIXES = (
     "sk_live_",
@@ -511,7 +513,22 @@ def _check_stripe_site(
     if DRAFT_MARKER in policies_text:
         problems.append(f"{policies_path.name} still contains a DRAFT marker")
     if TBD_PLACEHOLDER_RE.search(policies_text):
-        problems.append(f"{policies_path.name} still contains a [TBD: placeholder")
+        found: list[str] = []
+        for item in TBD_PLACEHOLDER_TEXT_RE.findall(policies_text):
+            if item not in found:
+                found.append(item)
+        if found == [CONTACT_PLACEHOLDER]:
+            problems.append(
+                f"{policies_path.name} still contains the contact placeholder "
+                f"{CONTACT_PLACEHOLDER}; this is the only remaining blocker"
+            )
+        elif found:
+            problems.append(
+                f"{policies_path.name} still contains placeholder(s): "
+                + ", ".join(found)
+            )
+        else:
+            problems.append(f"{policies_path.name} still contains a [TBD: placeholder")
 
     if problems:
         result.add("stripe site policies", False, "; ".join(problems))
