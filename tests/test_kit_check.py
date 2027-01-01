@@ -193,8 +193,9 @@ def test_default_check_scans_policy_page(capsys: pytest.CaptureFixture[str]):
     assert "PASS  external resources" in out
     assert "PASS  local links" in out
     policies = (DOCS / "customer-policies.html").read_text(encoding="utf-8")
-    assert "DRAFT" in policies
-    assert "[TBD:" in policies
+    assert "DRAFT" not in policies
+    assert "[TBD: iSurvive support email]" in policies
+    assert policies.count("[TBD:") == 1
     assert "NOT MEDICAL ADVICE" in policies
     for section_id in (
         "contact",
@@ -284,14 +285,16 @@ def test_policy_page_broken_internal_link_fails(
     assert "FAIL  local links" in out
 
 
-def test_require_stripe_site_fails_while_draft(
+def test_require_stripe_site_fails_only_on_contact_placeholder(
     capsys: pytest.CaptureFixture[str],
 ):
     assert main(["--require-stripe-site"]) == 1
     out = capsys.readouterr().out
     assert "FAIL  stripe site policies" in out
-    assert "DRAFT" in out
-    assert "[TBD:" in out
+    assert "[TBD: iSurvive support email]" in out
+    assert "only remaining blocker" in out
+    assert "DRAFT marker" not in out
+    assert out.count("FAIL  ") == 1
     assert cli_main(["kit-check", "--require-stripe-site"]) == 1
 
 
@@ -300,6 +303,24 @@ def test_require_stripe_site_passes_when_filled(
 ):
     docs = _copy_docs(tmp_path)
     _fill_stripe_site_policies(docs)
+    assert main(_paths(docs) + ["--require-stripe-site"]) == 0
+    out = capsys.readouterr().out
+    assert "PASS  stripe site policies" in out
+    assert out.strip().endswith("PASS")
+
+
+def test_require_stripe_site_passes_with_dummy_support_email(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    docs = _copy_docs(tmp_path)
+    policies = docs / "customer-policies.html"
+    policies.write_text(
+        policies.read_text(encoding="utf-8").replace(
+            "[TBD: iSurvive support email]",
+            "support@example.com",
+        ),
+        encoding="utf-8",
+    )
     assert main(_paths(docs) + ["--require-stripe-site"]) == 0
     out = capsys.readouterr().out
     assert "PASS  stripe site policies" in out

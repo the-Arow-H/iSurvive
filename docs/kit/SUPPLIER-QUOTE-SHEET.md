@@ -31,7 +31,7 @@ These names match `docs/kit/catalog.json` `meta.not_quoted_tbd`. Leave the quote
 | --- | --- | --- | --- | --- | --- | --- |
 | wholesale/bulk discounts | Wholesale or bulk discount off the Hero unit (and any later PARK SKU Sir unshelves) | | | | | |
 | outbound shipping boxes | Outbound boxes and postage / outbound shipping boxes for one Hero order | | per order | | | |
-| kitting labor | Kitting labor to pack one Hero order | | per order | | | |
+| kitting labor | Kitting labor to pack one Hero order | | 30 minutes per order | | | 30-minute pack-time placeholder until a real pack is timed; minutes only, no dollar value |
 | Sir minutes per order | Sir minutes per order, converted to a landed labor amount only after Sir sets a rate | | per order | | | |
 | printed insert card | Printed insert card | | per order | | | |
 | thermal labels | Thermal labels | | per order | | | |

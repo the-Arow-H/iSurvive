@@ -31,7 +31,9 @@ def test_insert_card_draft_is_offline_and_honest():
     assert "LICENSE" in text
     assert "NOTICE" in text
     assert "PD output rating: TBD — confirm vendor spec before printing" in text
-    assert "Support / returns / warranty: TBD — set before live ship" in text
+    assert "30-day returns on unused items in original packaging; see Customer policies." in text
+    assert "[TBD: iSurvive support email]" in text
+    assert "Support / returns / warranty: TBD — set before live ship" not in text
     assert "911" in text
     assert "1-800-222-1222" in text
     assert "never eat a wild plant on a single ID" in text
